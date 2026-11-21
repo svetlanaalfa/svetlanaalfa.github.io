@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Энергия дня: какая энергия утром, днём, вечером и ночью по вашей дате рождения">
+<title>Энергия дня</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap">
+<style>
+/* Layout: одна колонка-карта дня; сверху ввод, ниже итог дня и четыре отрезка суток */
+:root{
+  --bg:#2a1748; --bg2:#351d5c; --card:#3d2468; --line:#5a3a8c;
+  --gold:#e3c27a; --gold-soft:#c9a65e; --fg:#f3ecfb; --muted:#c7b6e0;
+  --display:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --body:'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:radial-gradient(1200px 600px at 50% -10%, var(--bg2), var(--bg)) fixed; background-color:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:28px 48px}
+.wrap{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:22px}
+h1{font-family:var(--display); font-weight:600; font-size:2.4rem; line-height:1.05; margin:0; color:var(--gold); text-wrap:balance; letter-spacing:.01em}
+.sub{color:var(--muted); margin:6px 0 0}
+form{display:grid; grid-template-columns:1fr 1fr; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px}
+label{display:flex; flex-direction:column; gap:6px; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); min-width:0}
+input{font:inherit; font-size:1.05rem; text-transform:none; letter-spacing:0; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+button{grid-column:1/-1; font:inherit; font-weight:600; background:var(--gold); color:#2a1748; border:0; border-radius:10px; padding:12px; cursor:pointer}
+button:hover{background:var(--gold-soft)}
+.err{grid-column:1/-1; color:#ffb4a8; font-size:.9rem; margin:0}
+.day{display:flex; flex-direction:column; gap:6px; padding:4px 2px}
+.eyebrow{font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; color:var(--gold-soft)}
+.theme{font-family:var(--display); font-size:2rem; font-weight:600; line-height:1.1; margin:0; text-wrap:balance}
+.lead{margin:0; color:var(--fg)}
+.parts{display:grid; gap:12px}
+.part{display:grid; grid-template-columns:76px 1fr; gap:14px; align-items:start; padding:14px 0; border-top:1px solid var(--line)}
+.when{font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); padding-top:4px}
+.part h3{margin:0 0 4px; font-family:var(--display); font-size:1.35rem; font-weight:600; color:var(--gold)}
+.part p{margin:0; font-size:.95rem}
+.part .care{color:var(--muted); margin-top:4px}
+.num{font-variant-numeric:tabular-nums; font-size:.75rem; color:var(--muted); opacity:.7}
+.note{font-size:.85rem; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; margin:0}
+.sign{display:flex; align-items:center; gap:10px; color:var(--gold-soft); font-family:var(--display); font-size:1.1rem}
+.sign svg{width:22px; height:22px; flex:none}
+@media (max-width:420px){ form{grid-template-columns:1fr} .part{grid-template-columns:1fr; gap:4px} }
+@media (prefers-reduced-motion:no-preference){ .result{animation:in .35s ease-out} @keyframes in{from{opacity:.4; transform:translateY(4px)} to{opacity:1; transform:none}} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" opacity=".5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>У каждого свой путь к себе</div>
+    <h1>Энергия дня</h1>
+    <p class="sub">Ваша дата рождения + сегодняшний день: какая энергия ведёт утро, день, вечер и ночь.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <label for="bd">Дата рождения<input id="bd" inputmode="numeric" placeholder="22.08.1977" autocomplete="bday"></label>
+    <label for="td">День<input id="td" inputmode="numeric" placeholder="21.11.2026"></label>
+    <button type="submit">Показать мой день</button>
+    <p class="err" id="err" hidden></p>
+  </form>
+
+  <section class="result" id="res" aria-live="polite"></section>
+
+  <p class="note">Расчёт по системе KeyTo: ваши личные числа складываются с числами дня. Это подсказка, а не приговор: энергия дня — как погода, а как прожить день, решаете вы.</p>
+</div>
+
+<script>
+const E={
+ 1:{t:'Начало и решимость',ok:'Легко начать новое, принять решение, сказать о себе.',care:'Не продавливайте других и не обнуляйте уже сделанное.'},
+ 2:{t:'Понимание и партнёрство',ok:'Легко договориться, помириться, попросить помощи. Интуиция сильнее обычного.',care:'Могут одолевать сомнения и оглядка на чужое мнение.'},
+ 3:{t:'Знания и порядок',ok:'Легко учиться, читать, планировать, наводить порядок в делах, ехать в дорогу.',care:'Не уходите в бесконечный анализ и не поучайте.'},
+ 4:{t:'Цель и новое',ok:'Легко поставить цель, записать план, придумать новое.',care:'Без цели день уходит в недовольство. Поднимите силы телом: прогулка, движение.'},
+ 5:{t:'Общение и простор',ok:'Легко знакомиться, звонить, рассказывать о своём деле.',care:'Легко распылиться, решить сгоряча или обидеться.'},
+ 6:{t:'Радость и любовь',ok:'Легко творить, радовать близких, отдыхать, получать лёгкий успех.',care:'Лень и «ещё одно удовольствие» вместо дела.'},
+ 7:{t:'Тишина и сила тела',ok:'Легко уйти в практику, медитацию, прогулку, спорт. Сильная интуиция.',care:'Не решайте ничего в суете и не закрывайтесь от людей совсем.'},
+ 8:{t:'Дело и результат',ok:'Легко работать, вести переговоры, решать денежные вопросы, доводить до результата.',care:'Контроль и жёсткость к себе и другим. Не забудьте про отдых.'},
+ 9:{t:'Завершение и забота',ok:'Легко закончить начатое, помочь, отпустить, простить, разобрать старое.',care:'Вспышки гнева и помощь, о которой не просили.'}
+};
+const PARTS=[['Утро','Как думается'],['День','Как действовать'],['Вечер','Что получится'],['Ночь','Общий тон дня']];
+const sumDig=s=>[...String(s)].reduce((a,d)=>a+(+d||0),0);
+const red=n=>{while(n>9)n=sumDig(n);return n};
+const parse=s=>{const m=String(s).trim().match(/^(\d{1,2})[.\/\-\s](\d{1,2})[.\/\-\s](\d{4})$/);if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return{d,mo,y}};
+const nums=t=>{const c=t.d,m=sumDig(''+t.d+t.mo+t.y),r=c+m,i=c+m+r;return[c,m,r,i]};
+// поразрядно (с. 362): старшие разряды вместе, единицы вместе; единицы сводим к одной цифре
+function dayAdd(a,b){const sp=n=>{const s=String(n);return{h:s.length>1?+s.slice(0,-1):0,l:+s.slice(-1)}};const A=sp(a),B=sp(b);const h=A.h+B.h,ls=A.l+B.l,l=ls>9?red(ls):ls;const str=(h?String(h):'')+l;return{str,n:red(+str)}}
+function energy(b,t){const P=nums(b),D=nums(t);return P.map((p,k)=>dayAdd(p,D[k]))}
+const fmt=t=>[t.d,t.mo].map(v=>String(v).padStart(2,'0')).join('.')+'.'+t.y;
+function render(b,t){
+  const R=energy(b,t), main=R[3].n, morning=R[0].n;
+  const res=document.getElementById('res');
+  res.innerHTML=`<div class="day"><span class="eyebrow">${fmt(t)}</span><h2 class="theme">${E[main].t}</h2><p class="lead">${E[main].ok}</p></div>
+  <div class="parts">${R.map((x,k)=>`<div class="part"><div class="when">${PARTS[k][0]}</div><div><h3>${E[x.n].t}</h3><p>${E[x.n].ok}</p><p class="care">${E[x.n].care}</p><span class="num">${PARTS[k][1]} · ${x.str}</span></div></div>`).join('')}</div>`;
+}
+const f=document.getElementById('f'),bd=document.getElementById('bd'),td=document.getElementById('td'),err=document.getElementById('err');
+const now=new Date(); td.value=fmt({d:now.getDate(),mo:now.getMonth()+1,y:now.getFullYear()});
+let saved=null; try{saved=localStorage.getItem('bd')}catch(e){}
+bd.value=saved||'22.08.1977';
+f.addEventListener('submit',e=>{e.preventDefault();const b=parse(bd.value),t=parse(td.value);
+  if(!b||!t){err.textContent='Введите даты в виде ДД.ММ.ГГГГ, например 22.08.1977.';err.hidden=false;return}
+  err.hidden=true; try{localStorage.setItem('bd',bd.value.trim())}catch(e){} render(b,t)});
+render(parse(bd.value)||{d:22,mo:8,y:1977}, parse(td.value));
+</script>
+</body>
+</html>
