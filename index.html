@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Важный шаг: лучшие дни месяца для вашего шага по дате рождения">
+<title>Важный шаг</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap">
+<style>
+/* Layout: колонка — выбор (кто, шаг, даты) → лучшие дни и дни «не торопиться» → календарь месяца для PDF */
+:root{
+  --bg:#2a1748; --bg2:#351d5c; --card:#3d2468; --line:#5a3a8c;
+  --gold:#e3c27a; --gold-soft:#c9a65e; --fg:#f3ecfb; --muted:#c7b6e0;
+  --good:#9fdcb0; --wait:#f0b6a8;
+  --display:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --body:'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:radial-gradient(1200px 600px at 50% -10%, var(--bg2), var(--bg)) fixed; background-color:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:28px 48px}
+.wrap{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:22px}
+.sign{display:flex; align-items:center; gap:10px; color:var(--gold-soft); font-family:var(--display); font-size:1.1rem}
+.sign svg{width:22px; height:22px; flex:none}
+h1{font-family:var(--display); font-weight:600; font-size:2.4rem; line-height:1.05; margin:0; color:var(--gold); text-wrap:balance}
+.sub{color:var(--muted); margin:6px 0 0}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:grid; gap:14px}
+.tabs{display:flex; gap:8px; flex-wrap:wrap}
+.tab{font:inherit; font-size:.92rem; background:transparent; color:var(--fg); border:1px solid var(--line); border-radius:999px; padding:8px 14px; cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--gold); color:#2a1748; border-color:var(--gold); font-weight:600}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+label{display:flex; flex-direction:column; gap:6px; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); min-width:0}
+input,select{font:inherit; font-size:1rem; text-transform:none; letter-spacing:0; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.go{font:inherit; font-weight:600; background:var(--gold); color:#2a1748; border:0; border-radius:10px; padding:12px; cursor:pointer}
+.go:hover{background:var(--gold-soft)}
+.err{color:#ffb4a8; font-size:.9rem; margin:0}
+h2{font-family:var(--display); font-size:1.7rem; font-weight:600; margin:0; color:var(--gold); text-wrap:balance}
+h3{font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--gold-soft); margin:0 0 6px; font-weight:600}
+.list{display:grid; gap:0}
+.d{display:grid; grid-template-columns:96px 1fr; gap:12px; padding:12px 0; border-top:1px solid var(--line)}
+.d .date{font-variant-numeric:tabular-nums; font-weight:600}
+.d .date small{display:block; font-weight:400; color:var(--muted); font-size:.8rem}
+.d p{margin:0; font-size:.95rem}
+.good .date{color:var(--good)} .wait .date{color:var(--wait)}
+.why{color:var(--muted); font-size:.85rem; margin-top:2px}
+.cal{width:100%; border-collapse:collapse; table-layout:fixed; font-size:.78rem}
+.cal th{color:var(--muted); font-weight:500; padding:6px 2px; text-transform:uppercase; letter-spacing:.06em; font-size:.7rem}
+.cal td{border:1px solid var(--line); vertical-align:top; padding:4px; height:64px}
+.cal td.g{background:rgba(159,220,176,.14)} .cal td.w{background:rgba(240,182,168,.12)}
+.cal .n{font-weight:600; font-variant-numeric:tabular-nums}
+.cal .e{display:block; color:var(--muted); line-height:1.2; margin-top:2px}
+.cal .m{display:block; font-weight:600; margin-top:2px}
+.cal td.g .m{color:var(--good)} .cal td.w .m{color:var(--wait)}
+.calwrap{overflow-x:auto}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:.85rem; color:var(--muted)}
+.legend span::before{content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+.legend .lg::before{background:rgba(159,220,176,.5)} .legend .lw::before{background:rgba(240,182,168,.45)}
+.note{font-size:.85rem; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; margin:0}
+.share img{width:100%; max-width:360px; border-radius:12px; border:1px solid var(--line); display:block}
+.bot{display:flex; flex-direction:column; gap:8px}
+.bot a{align-self:flex-start; color:#2a1748; background:var(--gold); text-decoration:none; font-weight:600; padding:10px 14px; border-radius:10px}
+.bot a:hover{background:var(--gold-soft)}
+.hint{font-size:.85rem; color:var(--muted); margin:0}
+@media (max-width:460px){ .row{grid-template-columns:1fr} .d{grid-template-columns:1fr; gap:2px} .cal td{height:56px; padding:3px} .cal .e{display:none} }
+@media print{
+  :root{--bg:#fff; --fg:#2a1748; --card:#fff; --line:#cbb8e6; --muted:#6a5490; --gold:#7a4fb3; --gold-soft:#7a4fb3; --good:#2e7d4f; --wait:#b4523e}
+  body{background:#fff} .panel.ctrl,.hint,.noprint{display:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" opacity=".5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>У каждого свой путь к себе</div>
+    <h1>Важный шаг</h1>
+    <p class="sub">Выберите шаг, который даётся с сомнением, — и посмотрите, какие дни ближайшего месяца для него лучшие, а с какими лучше не торопиться.</p>
+  </header>
+
+  <form class="panel ctrl" id="f" novalidate>
+    <div class="tabs" role="group" aria-label="Для кого">
+      <button type="button" class="tab" id="m1" aria-pressed="true">Для себя</button>
+      <button type="button" class="tab" id="m2" aria-pressed="false">Мама и ребёнок</button>
+    </div>
+    <div class="row">
+      <label for="bd" id="bdl">Дата рождения<input id="bd" inputmode="numeric" placeholder="22.08.1977"></label>
+      <label for="bd2" id="bd2l" hidden>Дата рождения ребёнка<input id="bd2" inputmode="numeric" placeholder="26.05.2014"></label>
+    </div>
+    <label for="step">Шаг<select id="step"></select></label>
+    <label for="start">С какого дня смотреть (30 дней)<input id="start" inputmode="numeric" placeholder="21.11.2026"></label>
+    <button class="go" type="submit">Найти дни</button>
+    <p class="err" id="err" hidden></p>
+  </form>
+
+  <section id="res" aria-live="polite"></section>
+
+  <p class="note">Расчёт по системе KeyTo: ваши личные числа складываются с числами каждого дня. Это подсказка, а не приговор: день — как погода, решение и шаг остаются за вами.</p>
+</div>
+
+<script>
+const EN={1:'начало и решимость',2:'понимание и партнёрство',3:'знания и договор',4:'цель и новое',5:'общение и простор',6:'радость и любовь',7:'тишина и сила тела',8:'дело и результат',9:'завершение и забота'};
+const EN_S={1:'Начало',2:'Понимание',3:'Знания',4:'Цель',5:'Общение',6:'Радость',7:'Тишина',8:'Дело',9:'Завершение'};
+// g — хорошие энергии с весом, w — с чем лучше не торопиться
+const STEPS_A=[
+ {id:'start',t:'Начать новое дело или проект',g:{1:3,4:2,8:1,6:1},w:[9,7],why:{1:'энергия начала — решения даются легко',4:'хорошо ставить цель и закладывать план',8:'день результата: начатое крепко встаёт на ноги',6:'лёгкий день, всё идёт мягко',9:'энергия завершения — хорошо закрывать старое, а не начинать',7:'день тишины и перемен, а не для крупного старта'}},
+ {id:'leave',t:'Уйти с работы, закрыть дело',g:{9:3,1:1,3:1},w:[6,2],why:{9:'энергия завершения — легко поставить точку',1:'хватает решимости сказать прямо',3:'легко договориться об условиях ухода',6:'хочется сгладить и отложить',2:'легко засомневаться и передумать'}},
+ {id:'job',t:'Выйти на новую работу, собеседование',g:{1:2,8:3,5:2,3:1},w:[7,9],why:{8:'день дела и результата — вас видят как профессионала',1:'энергия начала, хорошо заявить о себе',5:'легко общаться и произвести впечатление',3:'хорошо обсуждать условия',7:'легко растеряться и уйти в сомнения',9:'энергия завершения, а не нового старта'}},
+ {id:'date',t:'Свидание, знакомство',g:{2:3,6:3,5:1},w:[8,9,7],why:{2:'день понимания — легко почувствовать друг друга',6:'день радости и любви',5:'легко и интересно общаться',8:'тянет контролировать и быть строже',9:'легко вспыхнуть или закрыться',7:'хочется тишины, а не встреч'}},
+ {id:'ask',t:'Подойти с просьбой, переговоры',g:{2:2,5:2,8:2,3:1},w:[7,9,1],why:{2:'вас легче услышат и поймут',5:'легко подобрать слова',8:'хороший день для разговора о деле и деньгах',3:'хорошо договариваться и фиксировать',7:'легко уйти в сомнения',9:'легко вспыхнуть',1:'легко перейти в «я сам», а не «давайте вместе»'}},
+ {id:'money',t:'Договор, деньги, крупная покупка',g:{8:3,3:2,4:1},w:[7,6,5],why:{8:'день дела и денег — трезвый расчёт',3:'хорошо читать договор и договариваться',4:'хорошо, если цель и план уже ясны',7:'легко принять решение сгоряча',6:'тянет на приятное, а не на расчёт',5:'легко распылиться и купить импульсивно'}},
+ {id:'move',t:'Переезд, поездка',g:{3:3,5:3,1:1},w:[7,8],why:{3:'день дороги и нового опыта',5:'день простора и перемен',1:'легко начать новый этап',7:'день тишины — лучше не срываться с места',8:'день работы, а не дороги'}},
+ {id:'talk',t:'Трудный разговор с близким, примирение',g:{2:3,9:2,6:1},w:[1,7,8],why:{2:'день понимания — легче услышать друг друга',9:'день завершения — легче отпустить и простить',6:'мягкий тёплый день',1:'легко продавить свою правду',7:'хочется закрыться',8:'тянет к контролю и жёсткости'}}
+];
+const STEPS_K=[
+ {id:'kstart',t:'Новый кружок, школа, секция',g:{1:3,3:2,4:1},w:[7,9],why:{1:'энергия начала — новое принимается легко',3:'день знаний и учёбы',4:'хорошо ставить цель',7:'ребёнку нужна тишина, а не новое',9:'энергия завершения, а не начала'}},
+ {id:'ktalk',t:'Поговорить о трудном',g:{2:3,9:2,6:1},w:[1,8,7],why:{2:'день понимания',9:'легче отпустить и простить',6:'мягкий тёплый день',1:'у обоих «я сам»',8:'тянет контролировать',7:'хочется закрыться'}},
+ {id:'ktrip',t:'Поехать куда-то вместе',g:{3:3,5:3,6:2},w:[7,8],why:{3:'день дороги и открытий',5:'день простора',6:'день радости вместе',7:'день тишины',8:'день дел и обязанностей'}},
+ {id:'krest',t:'Не давить, дать отдохнуть',g:{7:3,6:2,9:1},w:[],why:{7:'день тишины — лучше дать ребёнку отдохнуть',6:'день удовольствия, а не нагрузок',9:'день завершения — хорошо закончить начатое, без нового'}}
+];
+const sumDig=s=>[...String(s)].reduce((a,d)=>a+(+d||0),0);
+const red=n=>{while(n>9)n=sumDig(n);return n};
+const parse=s=>{const m=String(s).trim().match(/^(\d{1,2})[.\/\-\s](\d{1,2})[.\/\-\s](\d{4})$/);if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return{d,mo,y}};
+const nums=t=>{const c=t.d,m=sumDig(''+t.d+t.mo+t.y),r=c+m,i=c+m+r;return[c,m,r,i]};
+function dayAdd(a,b){const sp=n=>{const s=String(n);return{h:s.length>1?+s.slice(0,-1):0,l:+s.slice(-1)}};const A=sp(a),B=sp(b);const h=A.h+B.h,ls=A.l+B.l,l=ls>9?red(ls):ls;return red(+((h?String(h):'')+l))}
+const energy=(b,t)=>{const P=nums(b),D=nums(t);return P.map((p,k)=>dayAdd(p,D[k]))}; // [утро(ум), день(действие), вечер(реализация), тон(итог)]
+const W=[1,2,2,1]; // вес: действие и реализация важнее
+function score(step,E){let s=0,best=null,bw=0,bad=null;E.forEach((e,k)=>{const g=step.g[e]||0;if(g){s+=g*W[k];if(g*W[k]>bw){bw=g*W[k];best=e}} if(step.w.includes(e)){s-=2*W[k];if(!bad)bad=e}});return{s,best,bad}}
+const fmt=t=>[t.d,t.mo].map(v=>String(v).padStart(2,'0')).join('.')+'.'+t.y;
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const add=(t,n)=>{const d=new Date(t.y,t.mo-1,t.d+n);return{d:d.getDate(),mo:d.getMonth()+1,y:d.getFullYear(),wd:d.getDay()}};
+let mode='a';
+const $=id=>document.getElementById(id);
+function fillSteps(){const L=mode==='a'?STEPS_A:STEPS_K;$('step').innerHTML=L.map(s=>`<option value="${s.id}">${s.t}</option>`).join('')}
+function setMode(m){mode=m;$('m1').setAttribute('aria-pressed',m==='a');$('m2').setAttribute('aria-pressed',m==='k');$('bd2l').hidden=m==='a';$('bdl').firstChild.textContent=m==='a'?'Дата рождения':'Дата рождения мамы';fillSteps()}
+$('m1').onclick=()=>setMode('a');$('m2').onclick=()=>setMode('k');
+function run(){
+  const b=parse($('bd').value),st=parse($('start').value),b2=mode==='k'?parse($('bd2').value):null;
+  if(!b||!st||(mode==='k'&&!b2)){$('err').textContent='Введите даты в виде ДД.ММ.ГГГГ, например 22.08.1977.';$('err').hidden=false;return}
+  $('err').hidden=true; try{localStorage.setItem('bd',$('bd').value.trim()); if(b2)localStorage.setItem('bd2',$('bd2').value.trim())}catch(e){}
+  const L=mode==='a'?STEPS_A:STEPS_K, step=L.find(s=>s.id===$('step').value);
+  const days=[];for(let i=0;i<30;i++){const t=add(st,i);const E=energy(b,t);let r=score(step,E);
+    if(b2){const E2=energy(b2,t),r2=score(step,E2);r={s:r.s+r2.s,best:r2.best||r.best,bad:r.bad||r2.bad,E2};}
+    days.push({t,E,...r})}
+  const full=location.hash==='#kalendar-sv'; // полная версия — для платного календаря (Светлана и помощник)
+  const good=[...days].filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,full?5:3).sort((a,b)=>new Date(a.t.y,a.t.mo-1,a.t.d)-new Date(b.t.y,b.t.mo-1,b.t.d));
+  const waitL=(full&&step.w.length)?[...days].filter(x=>x.s<0).sort((a,b)=>a.s-b.s).slice(0,5).sort((a,b)=>new Date(a.t.y,a.t.mo-1,a.t.d)-new Date(b.t.y,b.t.mo-1,b.t.d)):[];
+  const goodSet=new Set(good.map(x=>fmt(x.t))), waitSet=new Set(waitL.map(x=>fmt(x.t)));
+  const row=(x,cls)=>`<div class="d ${cls}"><div class="date">${String(x.t.d).padStart(2,'0')}.${String(x.t.mo).padStart(2,'0')}<small>${WD[x.t.wd]}</small></div><div><p>${cls==='good'?'Хороший день: '+(step.why[x.best]||EN[x.best]):'Лучше не торопиться: '+(step.why[x.bad]||EN[x.bad])}</p><p class="why">Тон дня — ${EN[x.E[3]]}${x.E2?' · у ребёнка — '+EN[x.E2[3]]:''}</p></div></div>`;
+  // календарь: месяц, в который попадает старт
+  const first=new Date(st.y,st.mo-1,1),dim=new Date(st.y,st.mo,0).getDate(),off=(first.getDay()+6)%7;
+  let cells='';for(let i=0;i<off;i++)cells+='<td></td>';
+  for(let d=1;d<=dim;d++){const t={d,mo:st.mo,y:st.y};const E=energy(b,t);const k=fmt(t);const cls=goodSet.has(k)?'g':waitSet.has(k)?'w':'';
+    cells+=`<td class="${cls}"><span class="n">${d}</span><span class="e">${EN_S[E[3]]}</span>${cls==='g'?'<span class="m">хорошо</span>':cls==='w'?'<span class="m">подождать</span>':''}</td>`; if((off+d)%7===0&&d<dim)cells+='</tr><tr>'}
+  const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  $('res').innerHTML=`<div class="panel"><h2>${step.t}</h2>
+    <div><h3>${full?'Лучшие дни':'Три лучших дня ближайшего месяца'}</h3><div class="list">${good.length?good.map(x=>row(x,'good')).join(''):'<p class="hint">В этом месяце явно сильных дней нет — смотрите следующий.</p>'}</div></div>
+    ${waitL.length?`<div><h3>С этим шагом лучше не торопиться</h3><div class="list">${waitL.map(x=>row(x,'wait')).join('')}</div></div>`:''}
+  </div>
+  ${full?'':`<div class="panel bot noprint"><h3>Мой календарь на месяц — 980 руб.</h3><p style="margin:0">Весь месяц по дням: для каждого шага все хорошие дни и дни, когда лучше подождать. Ваш собственный шаг, которого нет в списке, — напишите своими словами. Тема вашего месяца и, по желанию, дни ребёнка. Готовый календарь в PDF — в день заказа.</p><p class="hint">Напишите слово «Календарь», свою дату рождения и шаг, который вас волнует:</p><a href="https://t.me/Svetlanaalfann?text=%D0%9A%D0%B0%D0%BB%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D1%8C" target="_blank" rel="noopener">Заказать календарь</a></div>`}
+  ${full?`<div class="panel"><h2>Календарь: ${MON[st.mo-1]} ${st.y}</h2>
+    <div class="legend"><span class="lg">хороший день для шага</span><span class="lw">лучше подождать</span></div>
+    <div class="calwrap"><table class="cal"><thead><tr>${['пн','вт','ср','чт','пт','сб','вс'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody><tr>${cells}</tr></tbody></table></div>
+    <p class="hint">В клетке — общий тон дня. Сохранить календарь в PDF: откройте файл на компьютере, нажмите Ctrl+P → «Сохранить как PDF».</p>
+  </div>`:''}
+  ${good.length?`<div class="panel share noprint"><h3>Ваша карточка</h3><img id="card" alt="Карточка: лучший день для шага"><p class="hint">Чтобы поделиться: на телефоне нажмите на картинку и удерживайте → «Сохранить», на компьютере — правой кнопкой → «Сохранить картинку».</p></div>`:''}
+  <div class="panel bot noprint"><p style="margin:0">Хотите пройти этот шаг спокойнее? Бесплатные практики под мой голос — в Telegram-боте «Три шага со мной».</p><a href="https://t.me/trishagasvetlana_bot" target="_blank" rel="noopener">Открыть бот</a></div>`;
+  if(good.length){const top=[...good].sort((a,b)=>b.s-a.s)[0]; drawCard(step, top);}
+}
+function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(' ');let line='',yy=y;for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh}else line=t}if(line)ctx.fillText(line,x,yy);return yy}
+function drawCard(step,x){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(540,0,100,540,400,1300);gr.addColorStop(0,'#4a2a7c');gr.addColorStop(1,'#22123d');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+  g.strokeStyle='rgba(227,194,122,.35)';g.lineWidth=3;g.strokeRect(50,50,980,1250);
+  const serif="'Cormorant Garamond', Georgia, serif", sans="'Manrope', 'Segoe UI', sans-serif";
+  g.textAlign='center';g.fillStyle='#c9a65e';g.font=`500 38px ${serif}`;g.fillText('У каждого свой путь к себе',540,150);
+  g.fillStyle='#c7b6e0';g.font=`500 40px ${sans}`;g.fillText('Мой лучший день для шага',540,330);
+  g.fillStyle='#f3ecfb';g.font=`600 58px ${serif}`;const y1=wrapText(g,'«'+step.t+'»',540,420,860,70);
+  const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  g.fillStyle='#e3c27a';g.font=`700 190px ${serif}`;g.fillText(String(x.t.d),540,y1+250);
+  g.font=`600 64px ${serif}`;g.fillText(MONG[x.t.mo-1],540,y1+340);
+  g.fillStyle='#f3ecfb';g.font=`400 40px ${sans}`;wrapText(g,(step.why[x.best]||EN[x.best]).replace(/^./,m=>m.toUpperCase()),540,y1+450,820,54);
+  g.fillStyle='#c9a65e';g.font=`500 36px ${sans}`;g.fillText('Узнать свой день: t.me/izoterikann',540,1230);
+  try{document.getElementById('card').src=c.toDataURL('image/png')}catch(e){}
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();run()});
+window.addEventListener('hashchange',run);
+const now=new Date();$('start').value=fmt({d:now.getDate(),mo:now.getMonth()+1,y:now.getFullYear()});
+let s1=null,s2=null;try{s1=localStorage.getItem('bd');s2=localStorage.getItem('bd2')}catch(e){}
+$('bd').value=s1||'22.08.1977';$('bd2').value=s2||'26.05.2014';
+setMode('a');run();
+</script>
+
+</body>
+</html>
