@@ -91,6 +91,7 @@ input[type=text]{width:100%;padding:11px;border-radius:12px;border:1px solid var
     <button class="btn" id="buildBtn">🛠 Мастерская</button>
     <button class="btn" id="jrBtn">📖 Журнал</button>
     <button class="btn" id="bagBtn">🎒 Рюкзак</button>
+    <button class="btn" id="meBtn">🧑‍🚀 Я</button>
   </div>
   <div class="glass" id="count">✨ 0</div>
 </div>
@@ -103,7 +104,7 @@ input[type=text]{width:100%;padding:11px;border-radius:12px;border:1px solid var
 <div id="crosshair" class="hidden"></div>
 <div id="flyhint" class="hidden">Левый круг — руль · «ГАЗ» — лететь · пролетай сквозь ✨ искры</div>
 
-<div id="sbar" class="hidden"><div class="tb"><button class="btn" id="upBtn">🚀 Взлететь</button><button class="btn" id="bldBtn">🏗 Строить</button><button class="btn" id="scanBtn">🔬 Изучить</button><button class="btn" id="bag2">🎒</button><button class="btn" id="jr2">📖</button></div><div class="glass" id="count2" style="padding:9px 13px;font-weight:800">✨</div></div>
+<div id="sbar" class="hidden"><div class="tb"><button class="btn" id="upBtn">🚀 Взлететь</button><button class="btn" id="bldBtn">🏗 Строить</button><button class="btn" id="scanBtn">🔬 Изучить</button><button class="btn" id="bag2">🎒</button><button class="btn" id="me2">🧑‍🚀</button><button class="btn" id="eye">👁</button><button class="btn" id="jr2">📖</button></div><div class="glass" id="count2" style="padding:9px 13px;font-weight:800">✨</div></div>
 <div id="placeName" class="hidden"></div>
 <div id="palette" class="hidden"></div>
 <div id="fade"></div>
@@ -642,6 +643,7 @@ function craft(id){S.craft[id]=1;save();const r=RECIPES.find(x=>x.id===id);if(id
  modal(`<h2>${r.icon} ${r.name} — собрано!</h2><p style="font-size:17px">${r.d}</p><button class="pbtn gold" onclick="closeModal()">Ура!</button>`);}
 function goldShip(){if(!ship)return;ship.traverse(o=>{if(o.material&&o.material.color&&!o.isSprite){o.material.color.set(0xffd36e);o.material.metalness=.8;o.material.roughness=.25;}});}
 $('bagBtn').onclick=openBag;$('bag2').onclick=openBag;
+$('meBtn').onclick=()=>openAvatar();$('me2').onclick=()=>openAvatar();$('eye').onclick=()=>{sur.third=!sur.third;toast(sur.third?'Вид со стороны':'Вид из шлема',1500);};
 $('scanBtn').onclick=()=>{const L=sur.L;if(!L.scan){const sc=myScan(objs[sur.pid].b.my);L.scan=sc;}const t=['Грунт','Атмосфера','Вода и лёд'];
  modal(`<h2>🔬 Сканер: ${L.name}</h2><p class="hint">Выбери, что изучить.</p>`+t.map((x,i)=>`<button class="pbtn ${S.scan[sur.pid+i]?'':'gold'}" onclick="doScan(${i})">${['🪨','🌫','💧'][i]} ${x}${S.scan[sur.pid+i]?' ✔':''}</button>`).join('')+'<div id="scanOut"></div><button class="pbtn" onclick="closeModal()">Закрыть</button>');};
 function doScan(i){const o=$('scanOut');o.innerHTML='<p class="hint">📡 Сканирую…</p>';setTimeout(()=>{const first=!S.scan[sur.pid+i];S.scan[sur.pid+i]=1;save();updCount();
@@ -700,6 +702,56 @@ let flagTex;function moduleMesh(k){const g=new THREE.Group();const white=mkMat(0
  return g;}
 function placeModule(m,save_){const g=moduleMesh(m.k);g.position.set(m.x,surfH(m.x,m.z),m.z);g.rotation.y=m.r||0;g.traverse(o=>{o.userData.mod=m;if(o.isMesh&&!(o.material&&o.material.transparent)){o.castShadow=true;o.receiveShadow=true;}});sur.scene.add(g);sur.objs.push(g);
  if(save_){(S.base[sur.pid]=S.base[sur.pid]||[]).push(m);save();}}
+
+/* ===================== МОЙ ИССЛЕДОВАТЕЛЬ ===================== */
+const AV0={suit:'#eef1f8',acc:'#7a4fd6',visor:'#ffb347',glow:'#7fd4ff',helmet:'round',cape:true,capeCol:'#4b2287',name:'Алёна'};
+function avatarMesh(av){av=Object.assign({},AV0,av||{});const g=new THREE.Group();
+ const suit=new THREE.MeshStandardMaterial({color:av.suit,roughness:.55,metalness:.05}),acc=new THREE.MeshStandardMaterial({color:av.acc,roughness:.45,metalness:.2}),
+  glow=new THREE.MeshStandardMaterial({color:av.glow,emissive:av.glow,emissiveIntensity:.9}),visor=new THREE.MeshStandardMaterial({color:av.visor,metalness:.95,roughness:.08});
+ const limb=(r,h,m)=>{const p=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.9,h,14),m);c.position.y=-h/2;p.add(c);const e=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),m);e.position.y=-h;p.add(e);return p;};
+ const legL=limb(.11,.75,suit),legR=limb(.11,.75,suit);legL.position.set(-.13,.85,0);legR.position.set(.13,.85,0);g.add(legL,legR);
+ [legL,legR].forEach(l=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.3),acc);b.position.set(0,-.78,.04);l.add(b);});
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.62,16),suit);torso.position.y=1.15;g.add(torso);
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.215,.035,8,20),acc);belt.rotation.x=Math.PI/2;belt.position.y=.9;g.add(belt);
+ const chest=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.04),glow);chest.position.set(0,1.25,.22);g.add(chest);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.38,.48,.2),acc);pack.position.set(0,1.18,-.27);g.add(pack);
+ for(let i=0;i<2;i++){const t=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.4,10),suit);t.position.set(i?.11:-.11,1.2,-.39);g.add(t);}
+ const armL=limb(.075,.55,suit),armR=limb(.075,.55,suit);armL.position.set(-.31,1.4,0);armR.position.set(.31,1.4,0);g.add(armL,armR);
+ [armL,armR].forEach(a=>{const gl=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),acc);gl.position.y=-.6;a.add(gl);});
+ const head=new THREE.Group();head.position.y=1.66;g.add(head);
+ head.add(new THREE.Mesh(new THREE.SphereGeometry(.23,24,16),suit));
+ const v=new THREE.Mesh(new THREE.SphereGeometry(.205,24,16,-1.15,2.3,.75,1.3),visor);v.rotation.y=Math.PI/2;v.position.z=.03;v.scale.set(1.04,1.04,1.04);head.add(v);
+ if(av.helmet==='ears'){for(let i=0;i<2;i++){const e=new THREE.Mesh(new THREE.ConeGeometry(.08,.17,4),acc);e.position.set(i?.13:-.13,.2,0);e.rotation.z=i?-.35:.35;head.add(e);}}
+ if(av.helmet==='antenna'){const a=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.3,6),acc);a.position.set(.1,.32,0);head.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),glow);b.position.set(.1,.48,0);head.add(b);}
+ if(av.helmet==='crown'){const gold=new THREE.MeshStandardMaterial({color:0xffd36e,metalness:.9,roughness:.25});const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.02,8,24),gold);r.rotation.x=Math.PI/2;r.position.y=.2;head.add(r);
+  for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.ConeGeometry(.025,.09,6),gold);const a=i/5*6.283;s.position.set(Math.cos(a)*.14,.26,Math.sin(a)*.14);head.add(s);}}
+ if(av.helmet==='halo'){const r=new THREE.Mesh(new THREE.TorusGeometry(.2,.015,8,32),glow);r.rotation.x=Math.PI/2;r.position.y=.36;head.add(r);}
+ let cape=null;if(av.cape){const cg=new THREE.PlaneGeometry(.62,1.05,1,6);cg.translate(0,-.525,0);cape=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:av.capeCol,side:THREE.DoubleSide,roughness:.8}));cape.position.set(0,1.42,-.39);g.add(cape);}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;}});g.userData={legL,legR,armL,armR,cape,ph:0};return g;}
+function animAvatar(a,speed,air,dt){const u=a.userData;u.ph+=dt*speed*2.2;const s=Math.sin(u.ph)*Math.min(1,speed/3)*.7;
+ if(air){u.legL.rotation.x=-.5;u.legR.rotation.x=.3;u.armL.rotation.z=-.9;u.armR.rotation.z=.9;}else{u.legL.rotation.x=s;u.legR.rotation.x=-s;u.armL.rotation.x=-s*.8;u.armR.rotation.x=s*.8;u.armL.rotation.z=u.armR.rotation.z=0;}
+ if(u.cape)u.cape.rotation.x=.12+Math.min(.9,speed*.12)+(air?.5:0)+Math.sin(T*3)*.04;}
+let pv=null;
+function openAvatar(){const av=Object.assign({},AV0,S.av||{});const H=[['round','Круглый'],['ears','С ушками'],['antenna','С антенной'],['crown','Корона'],['halo','Сияние']];
+ const col=(id,lab,val)=>`<div class="row"><label>${lab}</label><input type="color" id="${id}" value="${val}" style="width:64px;height:40px;border:0;background:none"></div>`;
+ modal(`<h2>🧑‍🚀 Мой исследователь</h2><div style="display:flex;justify-content:center"><canvas id="avc" style="width:220px;height:260px"></canvas></div>
+  <div class="row"><label>Имя</label><input type="text" id="avn" value="${(av.name||'').replace(/"/g,'&quot;')}" maxlength="18"></div>
+  ${col('avs','Скафандр',av.suit)}${col('ava','Детали',av.acc)}${col('avv','Стекло шлема',av.visor)}${col('avg','Свечение',av.glow)}
+  <div class="row"><label>Шлем</label><div class="opts" id="avh">${H.map(h=>`<button class="opt ${av.helmet===h[0]?'on':''}" data-h="${h[0]}">${h[1]}</button>`).join('')}</div></div>
+  <div class="row"><label>Плащ</label><div class="opts"><button class="opt ${av.cape?'on':''}" id="avcp">${av.cape?'Есть':'Нет'}</button></div><input type="color" id="avcc" value="${av.capeCol}" style="width:64px;height:40px;border:0;background:none"></div>
+  <button class="pbtn gold" id="avok">Готово — это я!</button><button class="pbtn" id="avno">Отмена</button>`);
+ const cv2=$('avc');const r=new THREE.WebGLRenderer({canvas:cv2,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(220,260,false);
+ const scn=new THREE.Scene();scn.add(new THREE.HemisphereLight(0xffffff,0x332244,.9));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,3,3);scn.add(d);
+ const cam=new THREE.PerspectiveCamera(32,220/260,.1,50);cam.position.set(0,1.25,4.4);cam.lookAt(0,1.05,0);let mesh=avatarMesh(av);scn.add(mesh);
+ const rb=()=>{scn.remove(mesh);mesh=avatarMesh(av);scn.add(mesh);};let alive=true;
+ (function loop(){if(!alive||$('modal').classList.contains('hidden')){alive=false;r.dispose();return;}mesh.rotation.y+=.012;animAvatar(mesh,0,false,.016);r.render(scn,cam);requestAnimationFrame(loop);})();
+ [['avs','suit'],['ava','acc'],['avv','visor'],['avg','glow'],['avcc','capeCol']].forEach(([id,k])=>$(id).oninput=e=>{av[k]=e.target.value;rb();});
+ $('avn').oninput=e=>av.name=e.target.value;
+ document.querySelectorAll('#avh .opt').forEach(b=>b.onclick=()=>{av.helmet=b.dataset.h;document.querySelectorAll('#avh .opt').forEach(x=>x.classList.toggle('on',x===b));rb();});
+ $('avcp').onclick=()=>{av.cape=!av.cape;$('avcp').textContent=av.cape?'Есть':'Нет';$('avcp').classList.toggle('on',av.cape);rb();};
+ $('avno').onclick=()=>{alive=false;closeModal();};
+ $('avok').onclick=()=>{av.name=(av.name||'').trim()||'Исследователь';S.av=av;save();alive=false;closeModal();
+  if(mode==='surface'&&sur.av){sur.scene.remove(sur.av);sur.av=avatarMesh(S.av);sur.scene.add(sur.av);}toast(`🧑‍🚀 Привет, <b>${av.name}</b>! Новый скафандр готов.`);};}
 
 let detailTex=null;
 function getDetail(){if(detailTex)return detailTex;const c=canvasFromFn((x,y,px,py)=>{const u=px/256,v=py/256;
@@ -760,6 +812,7 @@ function buildSurface(pid,L){if(sur.scene)sur.scene.traverse(o=>{if(o.geometry)o
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.6,140,12,1,true),new THREE.MeshBasicMaterial({color:a.col,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=70;g.add(beam);
   const y=surfH(a.x,a.z)+2.2;g.position.set(a.x,y,a.z);g.userData={y,cr};sc.add(g);sur.artObj=g;}
  (S.base[pid]||[]).forEach(m=>placeModule(m,false));
+ sur.av=avatarMesh(S.av);sc.add(sur.av);sur.third=sur.third!==false;
  sur.pos.set(0,0,6);sur.yaw=0;sur.pitch=.05;sur.vy=0;resize();}
 
 function land(pid,L){const f=$('fade');f.textContent='🛬 Посадка: '+L.name+'…';f.style.opacity=1;closeModal();
@@ -796,7 +849,13 @@ function updateSurface(dt){const L=sur.L;const k=L.g<.2?2.2:1;const pd=dt*k;
   if(Math.hypot(o.position.x-sur.pos.x,o.position.z-sur.pos.z)<3.2&&Math.abs(o.position.y-sur.pos.y)<4){const a=L.art;S.art[a.id]=1;save();sur.scene.remove(o);sur.artObj=null;
    const can=RECIPES.filter(r=>!S.craft[r.id]&&r.need.every(n=>S.art[n]));
    modal(`<h2>${a.icon} Найден артефакт: ${a.name}</h2><p style="font-size:17px">${a.d}</p><p class="hint">Он сохранён в 🎒 Рюкзаке. Артефакты нужны для улучшений корабля.</p>${can.length?`<p style="color:#5ee3a1"><b>Теперь можно собрать: ${can.map(r=>r.icon+' '+r.name).join(', ')}!</b></p><button class="pbtn gold" onclick="openBag()">Открыть рюкзак</button>`:''}<button class="pbtn" onclick="closeModal()">Дальше</button>`);}}
- sur.cam.position.copy(sur.pos);sur.cam.rotation.set(sur.pitch,sur.yaw,0,'YXZ');
+ const mv=Math.hypot(fwd,str)*sp;
+ if(sur.av){const a=sur.av;a.visible=!!sur.third;a.position.set(sur.pos.x,sur.pos.y-1.6,sur.pos.z);
+  if(mv>.3){const dx=-sy*fwd+cy*str,dz=-cy*fwd-sy*str;const ty=Math.atan2(dx,dz);let d=ty-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*10);}
+  animAvatar(a,mv,sur.pos.y-gh>.3,dt);}
+ if(sur.third){const D=4.6,cp=Math.cos(sur.pitch*.8);const cx=sur.pos.x+Math.sin(sur.yaw)*D*cp,cz=sur.pos.z+Math.cos(sur.yaw)*D*cp;let cy_=sur.pos.y+.2-Math.sin(sur.pitch*.8)*D+.6;
+  cy_=Math.max(cy_,surfH(cx,cz)+.5);sur.cam.position.set(cx,cy_,cz);sur.cam.lookAt(sur.pos.x,sur.pos.y-.1,sur.pos.z);}
+ else{sur.cam.position.copy(sur.pos);sur.cam.rotation.set(sur.pitch,sur.yaw,0,'YXZ');}
  if(sur.dl){sur.dl.target.position.set(sur.pos.x,0,sur.pos.z);sur.dl.position.set(sur.pos.x+60,sur.pos.y+45,sur.pos.z-35);}
  const air=sur.pos.y-gh;$('spd').textContent=air>.3?'⬆ '+air.toFixed(1).replace('.',',')+' м':'';
  sur.anim.forEach(o=>{if(o.isPoints){const P=o.geometry.attributes.position;o.userData.plume.forEach((q,i)=>{q.t+=dt*q.s;if(q.t>4)q.t=0;const r=q.t*1.2;P.setXYZ(i,Math.cos(q.a)*r,q.t*q.t*-1.2+q.t*9,Math.sin(q.a)*r);});P.needsUpdate=true;}else o.rotation.y+=dt*30;});}
