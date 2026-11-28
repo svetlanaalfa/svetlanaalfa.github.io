@@ -454,7 +454,7 @@ function edPanel(){const c=ED.cfg,p=$('edPanel');const isMe=ED.target==='me';con
  p.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ED.tab=b.dataset.tab;edPanel();});
  const pal=(id,k,cols)=>{const el=p.querySelector('#'+id);if(el)palette(el,c[k],v=>set(k,v),cols);};
  const op=(id,f)=>{if(p.querySelector('#'+id))bindOpts(p,id,f);};const sl=(id,k)=>{if(p.querySelector('#'+id))bindSl(p,id,v=>set(k,v));};
- op('o_body',v=>{c.body=v;if(v==='глаз'){c.head='нет';}edRebuild();edPanel();});op('o_parts',v=>set('parts',v==='да'));pal('p_body','bodyColor');pal('p_leg','legCol');pal('p_shoe','shoeCol');sl('s_size','size');
+ op('o_body',v=>{const was=c.body;c.body=v;if(v==='глаз'){c._headBefore=c.head;c.head='нет';}else if(was==='глаз'&&c.head==='нет'){c.head=c._headBefore&&c._headBefore!=='нет'?c._headBefore:'круг';}edRebuild();edPanel();});op('o_parts',v=>set('parts',v==='да'));pal('p_body','bodyColor');pal('p_leg','legCol');pal('p_shoe','shoeCol');sl('s_size','size');
  op('o_head',v=>{c.head=v;edRebuild();edPanel();});pal('p_head','headColor');op('o_hair',v=>set('hair',v));pal('p_hair','hairCol',['#ff7ac8','#ff3fa4','#ffc2e2','#000000','#ffffff','#5a3a1a','#c8853d','#ffd23f','#b14dff','#36c5ff','#3cff8a','#ff1e3c']);sl('s_rays','rays');pal('p_ray','rayCol');
  sl('s_eyes','eyes');sl('s_eyeS','eyeSize');op('o_eyeM',v=>{c.eyeMode=v;edRebuild();edPanel();});pal('p_eyeA','eyeA');pal('p_eyeB','eyeB');
  op('o_mouth',v=>set('mouth',v));
