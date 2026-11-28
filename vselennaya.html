@@ -75,7 +75,7 @@ const uid=()=>'i'+Date.now().toString(36)+Math.floor(Math.random()*1e5);
 /* ================= СОХРАНЕНИЕ ================= */
 const KEY='moya-vselennaya-v1';
 const COL=['#000000','#ffffff','#1b1b1b','#e8e8e8','#ff1e3c','#8b0000','#ffd23f','#ff8c1a','#3cff8a','#1fa34a','#36c5ff','#2348ff','#b14dff','#ff5cc8','#7a4a2a','#c0c0c0'];
-function baseCfg(){return{body:'человек',bodyColor:'#1b1b1b',parts:false,head:'круг',headColor:'#e8d6c8',eyes:2,eyeMode:'светятся',eyeA:'#ffffff',eyeB:'#ffffff',eyeSize:1,mouth:'улыбка',spikes:0,spikeLen:.5,spikeCol:'#000000',spikeWhere:'спина',needles:0,needleLen:.4,needleCol:'#ffffff',wings:'нет',wingPairs:1,wingSpan:2.5,wingCol:'#ffffff',rings:0,ringEyes:false,ringCol:'#ffd23f',tail:false,tailCol:'#1b1b1b',horns:false,hornCol:'#ffffff',crown:false,cape:false,capeCol:'#b14dff',glow:0,glowCol:'#ffffff',size:1,rays:12,rayCol:'#ffd23f'};}
+function baseCfg(){return{body:'человек',bodyColor:'#1b1b1b',parts:false,head:'круг',headColor:'#e8d6c8',eyes:2,eyeMode:'светятся',eyeA:'#ffffff',eyeB:'#ffffff',eyeSize:1,mouth:'улыбка',spikes:0,spikeLen:.5,spikeCol:'#000000',spikeWhere:'спина',needles:0,needleLen:.4,needleCol:'#ffffff',wings:'нет',wingPairs:1,wingSpan:2.5,wingCol:'#ffffff',rings:0,ringEyes:false,ringCol:'#ffd23f',tail:false,tailCol:'#1b1b1b',horns:false,hornCol:'#ffffff',crown:false,cape:false,capeCol:'#b14dff',glow:0,glowCol:'#ffffff',size:1,rays:12,rayCol:'#ffd23f',hair:'нет',hairCol:'#ff7ac8'};}
 function mk(name,lvl,over,extra){return Object.assign({id:uid(),name,level:lvl,home:'парк',hobby:'гуляет',powers:[],house:{wall:'#f3e3c8',roof:'#8b2b3c',items:[]},cfg:Object.assign(baseCfg(),over)},extra||{});}
 function defaults(){
  const L=[{id:'park',name:'Парк у моря',type:'море'},{id:'forest',name:'Лес',type:'лес'},{id:'clouds',name:'Облака',type:'облака'},{id:'queen',name:'Уровень Королевы',type:'космос'}];
@@ -87,7 +87,7 @@ function defaults(){
   mk('Королева','queen',{body:'высокое',parts:true,head:'чёрная дыра',bodyColor:'#2b0b3d',eyes:0,mouth:'нет',crown:true,cape:true,capeCol:'#4b0f6b',glow:.6,glowCol:'#b14dff'},{home:'облака',hobby:'смотрит на звёзды'})
  ];
  B[0].pos=[-8,0,6];B[1].pos=[8,0,6];B[2].pos=[0,0,-10];B[3].pos=[0,0,-6];B[4].pos=[0,0,-8];
- return{levels:L,beings:B,cur:'park',me:Object.assign(baseCfg(),{bodyColor:'#2b1745',headColor:'#f1d9c6',eyeMode:'обычные',eyeA:'#5a3a1a',eyeB:'#5a3a1a',glow:.35,glowCol:'#c86bff',cape:false,capeCol:'#7b4dff'}),secret:{heartCol:'#ff4d6d',heartBright:1,heartRate:1,warm:.5,brainCol:'#ffb3d9',stones:[],crystals:[]},animals:{}};
+ return{levels:L,beings:B,cur:'park',me:Object.assign(baseCfg(),{bodyColor:'#2b1745',headColor:'#f1d9c6',eyeMode:'обычные',eyeA:'#5a3a1a',eyeB:'#5a3a1a',glow:.35,glowCol:'#c86bff',cape:false,capeCol:'#7b4dff',hair:'пучок',hairCol:'#ff7ac8',body:'блочное',legCol:'#1b1b1b',shoeCol:'#ffffff'}),secret:{heartCol:'#ff4d6d',heartBright:1,heartRate:1,warm:.5,brainCol:'#ffb3d9',stones:[],crystals:[]},animals:{}};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
 if(!S||!S.levels)S=defaults();
@@ -117,6 +117,14 @@ function buildBeing(c){
   const legs=new THREE.Group();[-.12,.12].forEach(x=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.07,.6+(tall?.3:0),10),bm);l.position.set(x,(.6+(tall?.3:0))/2,0);l.castShadow=true;legs.add(l);});bodyG.add(legs);
   [-1,1].forEach(s=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,h*.6,10),bm);a.position.set(s*(tall?.27:.36),h*.5+.55+split*1.6,0);a.rotation.z=s*.15;a.castShadow=true;bodyG.add(a);A.parts.push(a);});
   bodyTop=h*.85+.55+split;headY=bodyTop+.3+split;bodyR=tall?.22:.3;
+ }else if(c.body==='блочное'){
+  const box=(w,h,d,x,y,z,mm)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm||bm);b.position.set(x,y,z);b.castShadow=true;bodyG.add(b);return b;};
+  const legM=M(c.legCol||c.bodyColor),shoeM=M(c.shoeCol||'#ffffff');
+  [-.1,.1].forEach(x=>{box(.16,.68,.18,x,.38+.04,0,legM);box(.17,.08,.22,x,.04,.02,shoeM);});
+  const t=box(.44,.56,.24,0,1.02+split,0);A.parts.push(t);
+  [-1,1].forEach(s=>{const a=box(.13,.55,.15,s*.3,1.03+split*1.6,0);a.rotation.z=s*.05;A.parts.push(a);const hd=box(.12,.1,.13,s*.31,.72+split*1.6,0,M(c.headColor));});
+  const neck=box(.12,.06,.12,0,1.33+split,0,M(c.headColor));
+  bodyTop=1.3+split;headY=1.58+split*2;bodyR=.22;
  }else if(c.body==='шар'){
   const b=new THREE.Mesh(new THREE.SphereGeometry(.55,24,18),bm);b.position.y=.6;b.castShadow=true;bodyG.add(b);bodyTop=1.1;headY=1.45+split;bodyR=.55;
  }else if(c.body==='флакон'){
@@ -139,6 +147,8 @@ function buildBeing(c){
   else if(c.head==='чёрная дыра'){headG.add(new THREE.Mesh(new THREE.SphereGeometry(.3,24,18),new THREE.MeshBasicMaterial({color:'#000'})));const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.07,10,48),E('#ff7a2a',1.6));ring.rotation.x=1.2;headG.add(ring);const ring2=new THREE.Mesh(new THREE.TorusGeometry(.62,.025,8,48),E('#b14dff',1.4));ring2.rotation.x=1.25;headG.add(ring2);headG.add(halo('#b14dff',1.6,.45));A.spin.push({o:ring,ax:'z',v:1.2},{o:ring2,ax:'z',v:-.7});hr=.35;}
   else {eyeHost=bodyG;eyeY=bodyTop-.3;eyeZ=bodyR+.02;}
  }
+ // причёска
+ if(c.hair&&c.hair!=='нет'&&c.body!=='глаз'&&c.head!=='нет'&&c.head!=='чёрная дыра')addHair(headG,c.hair,c.hairCol||'#ff7ac8',hr);
  // глаза
  if(c.body!=='глаз'&&c.eyes>0&&eyeHost){
   const n=Math.min(12,c.eyes|0);const s=.055*(c.eyeSize||1);
@@ -176,6 +186,18 @@ function buildBeing(c){
  if(c.cape&&c.body!=='глаз'){const cp=new THREE.Mesh(new THREE.PlaneGeometry(bodyR*2.6,bodyTop*.9,4,6),M(c.capeCol,{side:THREE.DoubleSide}));cp.position.set(0,bodyTop*.55,-bodyR-.05);cp.rotation.x=.1;bodyG.add(cp);A.cape=cp;}
  if(c.glow>0){const h=halo(c.glowCol,3.2*(c.glow+.3),.25+c.glow*.3);h.position.y=bodyTop*.7;g.add(h);A.halo=h;}
  g.scale.setScalar(sz);return g;
+}
+function addHair(h,style,col,r){const m=M(col,{roughness:.55});const g=new THREE.Group();h.add(g);
+ const cap=()=>{const s=new THREE.Mesh(new THREE.SphereGeometry(r*1.1,24,14,0,Math.PI*2,0,Math.PI*.55),m);s.rotation.x=-.25;s.position.z=-.01;g.add(s);return s;};
+ const ball=(x,y,z,s)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(s,18,14),m);b.position.set(x,y,z);g.add(b);return b;};
+ if(style==='короткие')cap();
+ else if(style==='пучок'){cap();ball(0,r*1.15,-r*.15,r*.55);const band=new THREE.Mesh(new THREE.TorusGeometry(r*.38,r*.08,8,20),M('#ffffff'));band.rotation.x=Math.PI/2;band.position.set(0,r*.88,-r*.12);g.add(band);}
+ else if(style==='два пучка'){cap();ball(-r*.62,r*.95,-r*.1,r*.42);ball(r*.62,r*.95,-r*.1,r*.42);}
+ else if(style==='хвостики'){cap();[-1,1].forEach(s=>{ball(s*r*.95,r*.25,-r*.2,r*.22);const t=new THREE.Mesh(new THREE.ConeGeometry(r*.25,r*1.6,10),m);t.position.set(s*r*1.15,-r*.6,-r*.25);t.rotation.z=s*.25;t.rotation.x=Math.PI;g.add(t);});}
+ else if(style==='длинные'){cap();const back=new THREE.Mesh(new THREE.CylinderGeometry(r*1.05,r*1.2,r*3,20,1,true,Math.PI*.6,Math.PI*.8),M(col,{roughness:.55,side:THREE.DoubleSide}));back.position.set(0,-r*.9,-r*.05);back.rotation.y=Math.PI;g.add(back);}
+ else if(style==='каре'){cap();const side=new THREE.Mesh(new THREE.CylinderGeometry(r*1.1,r*1.15,r*1.3,22,1,true,Math.PI*.15,Math.PI*1.7),M(col,{roughness:.55,side:THREE.DoubleSide}));side.position.y=-r*.25;side.rotation.y=Math.PI;g.add(side);}
+ else if(style==='ирокез'){for(let i=0;i<7;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(r*.13,r*.75,6),m);const a=-1+i*.33;t.position.set(0,Math.cos(a)*r*1.05,-Math.sin(a)*r*1.05);t.rotation.x=-a;g.add(t);}}
+ else if(style==='кудри'){for(let i=0;i<26;i++){const th=rnd(0,Math.PI*2),ph=rnd(0,Math.PI*.6);const v=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));if(v.z>.55&&v.y<.6)continue;ball(v.x*r*1.05,v.y*r*1.05,v.z*r*1.05,r*.28);}}
 }
 function drawMouth(mg,type){while(mg.children.length)mg.remove(mg.children[0]);
  if(type==='улыбка'){const t=new THREE.Mesh(new THREE.TorusGeometry(.06,.012,6,16,Math.PI),M('#3a0a14'));t.rotation.z=Math.PI;mg.add(t);}
@@ -419,8 +441,8 @@ const TABS=['Тело','Голова','Глаза','Рот','Шипы и иго�
 function edPanel(){const c=ED.cfg,p=$('edPanel');const isMe=ED.target==='me';const set=(k,v)=>{c[k]=v;edRebuild();};
  let h=`<h2 style="margin:4px 0 8px">${isMe?'Это я':ED.target?'Изменить: '+esc(ED.name):'Новый друг'}</h2><div class="tabs">${TABS.filter(t=>!(isMe&&t==='Имя и дом')).map(t=>`<button data-tab="${t}" class="${t===ED.tab?'on':''}">${t}</button>`).join('')}</div>`;
  const T=ED.tab;
- if(T==='Тело')h+=`<h3>Форма тела</h3>${opts('o_body',['человек','высокое','шар','флакон','глаз'],c.body)}<h3>Цвет тела</h3><div class="pal" id="p_body"></div><h3>Тело частями (как у Королевы)</h3>${opts('o_parts',['нет','да'],c.parts?'да':'нет')}${slider('Размер','s_size',.4,3,.1,c.size)}`;
- if(T==='Голова')h+=`<h3>Форма головы</h3>${opts('o_head',['круг','треугольник','перевёрнутый треугольник','солнце','звезда','чёрная дыра','нет'],c.head)}<h3>Цвет головы</h3><div class="pal" id="p_head"></div>${c.head==='солнце'?slider('Сколько лучей','s_rays',4,24,1,c.rays||12)+'<h3>Цвет лучей</h3><div class="pal" id="p_ray"></div>':''}`;
+ if(T==='Тело')h+=`<h3>Форма тела</h3>${opts('o_body',['блочное','человек','высокое','шар','флакон','глаз'],c.body)}<h3>Цвет тела (кофта)</h3><div class="pal" id="p_body"></div>${c.body==='блочное'?'<h3>Цвет ножек (штаны)</h3><div class="pal" id="p_leg"></div><h3>Цвет обуви</h3><div class="pal" id="p_shoe"></div>':''}<h3>Тело частями (как у Королевы)</h3>${opts('o_parts',['нет','да'],c.parts?'да':'нет')}${slider('Размер','s_size',.4,3,.1,c.size)}`;
+ if(T==='Голова')h+=`<h3>Форма головы</h3>${opts('o_head',['круг','треугольник','перевёрнутый треугольник','солнце','звезда','чёрная дыра','нет'],c.head)}<h3>Цвет головы</h3><div class="pal" id="p_head"></div><h3>Причёска</h3>${opts('o_hair',['нет','пучок','два пучка','хвостики','короткие','длинные','каре','кудри','ирокез'],c.hair||'нет')}<h3>Цвет волос</h3><div class="pal" id="p_hair"></div>${c.head==='солнце'?slider('Сколько лучей','s_rays',4,24,1,c.rays||12)+'<h3>Цвет лучей</h3><div class="pal" id="p_ray"></div>':''}`;
  if(T==='Глаза')h+=`${slider('Сколько глаз','s_eyes',0,12,1,c.eyes)}${slider('Размер глаз','s_eyeS',.5,3,.1,c.eyeSize)}<h3>Какие глаза</h3>${opts('o_eyeM',['светятся','обычные','разные'],c.eyeMode)}<h3>Цвет глаз</h3><div class="pal" id="p_eyeA"></div>${c.eyeMode==='разные'?'<h3>Второй цвет (каждый второй глаз)</h3><div class="pal" id="p_eyeB"></div>':''}`;
  if(T==='Рот')h+=`<h3>Рот</h3>${opts('o_mouth',['улыбка','без улыбки','зубы','длинный язык','нет'],c.mouth)}<p style="opacity:.75;font-size:14px">Кто «без улыбки», улыбается, когда разговаривает с тобой.</p>`;
  if(T==='Шипы и иголки')h+=`<h3>Шипы</h3>${slider('Сколько шипов','s_sp',0,80,1,c.spikes)}${slider('Длина шипов','s_spL',.1,2.5,.05,c.spikeLen)}<div class="pal" id="p_sp"></div><h3>Где</h3>${opts('o_spW',['спина','голова','везде'],c.spikeWhere)}<h3>Иголки</h3>${slider('Сколько иголок','s_nd',0,150,1,c.needles)}${slider('Длина иголок','s_ndL',.1,2,.05,c.needleLen)}<div class="pal" id="p_nd"></div>`;
@@ -432,8 +454,8 @@ function edPanel(){const c=ED.cfg,p=$('edPanel');const isMe=ED.target==='me';con
  p.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ED.tab=b.dataset.tab;edPanel();});
  const pal=(id,k,cols)=>{const el=p.querySelector('#'+id);if(el)palette(el,c[k],v=>set(k,v),cols);};
  const op=(id,f)=>{if(p.querySelector('#'+id))bindOpts(p,id,f);};const sl=(id,k)=>{if(p.querySelector('#'+id))bindSl(p,id,v=>set(k,v));};
- op('o_body',v=>{c.body=v;if(v==='глаз'){c.head='нет';}edRebuild();edPanel();});op('o_parts',v=>set('parts',v==='да'));pal('p_body','bodyColor');sl('s_size','size');
- op('o_head',v=>{c.head=v;edRebuild();edPanel();});pal('p_head','headColor');sl('s_rays','rays');pal('p_ray','rayCol');
+ op('o_body',v=>{c.body=v;if(v==='глаз'){c.head='нет';}edRebuild();edPanel();});op('o_parts',v=>set('parts',v==='да'));pal('p_body','bodyColor');pal('p_leg','legCol');pal('p_shoe','shoeCol');sl('s_size','size');
+ op('o_head',v=>{c.head=v;edRebuild();edPanel();});pal('p_head','headColor');op('o_hair',v=>set('hair',v));pal('p_hair','hairCol',['#ff7ac8','#ff3fa4','#ffc2e2','#000000','#ffffff','#5a3a1a','#c8853d','#ffd23f','#b14dff','#36c5ff','#3cff8a','#ff1e3c']);sl('s_rays','rays');pal('p_ray','rayCol');
  sl('s_eyes','eyes');sl('s_eyeS','eyeSize');op('o_eyeM',v=>{c.eyeMode=v;edRebuild();edPanel();});pal('p_eyeA','eyeA');pal('p_eyeB','eyeB');
  op('o_mouth',v=>set('mouth',v));
  sl('s_sp','spikes');sl('s_spL','spikeLen');pal('p_sp','spikeCol');op('o_spW',v=>set('spikeWhere',v));sl('s_nd','needles');sl('s_ndL','needleLen');pal('p_nd','needleCol');
