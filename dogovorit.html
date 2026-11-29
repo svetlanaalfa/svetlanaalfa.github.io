@@ -44,6 +44,10 @@
     padding: 8px 14px; font: inherit; font-size: 16px; cursor: pointer;
   }
   .label { color: rgba(243,234,216,.7); font-size: 16px; margin: 0 0 8px; }
+  .howto { margin-top: 2.6vh; padding: 14px 18px; border-left: 2px solid rgba(217,184,102,.6); background: rgba(255,255,255,.03); border-radius: 0 12px 12px 0; }
+  .howto b { color: #d9b866; font-weight: normal; font-size: 18px; }
+  .howto p { font-size: 16px; line-height: 1.55; margin: 8px 0 0; color: rgba(243,234,216,.85); }
+  .endline { display: block; margin: 12px auto 0; border-style: solid; }
   #stage { position: fixed; inset: 0; display: none; }
   #stage canvas { width: 100%; height: 100%; display: block; }
   .after p { text-align: center; }
@@ -57,7 +61,7 @@
 <section class="screen on" id="s0">
   <h1>Договорить</h1>
   <p class="soft" style="margin-top:-2vh;margin-bottom:4vh">чтобы больше не крутилось в голове</p>
-  <p>Бывает, внутри остаётся несказанное. Прощение, о котором так и не попросили. Обида. Любовь, о которой так и не сказано. Разговор, который снова и снова крутится в голове.</p>
+  <p>Внутри всегда есть что-то незаконченное: недосказанное, несказанное, сказанное не так, как думалось. Прощение, о котором так и не попросили. Обида. Любовь, о которой так и не сказано. То, что когда-то запретили себе сказать. Разговор, итог которого не устроил, — или тот, что так и не начался.</p>
   <p>Голова держит незаконченное крепче всего — и отдаёт ему силы каждый день.</p>
   <p>Здесь его можно договорить. До конца — так, чтобы оно больше не крутилось.</p>
   <p class="soft">Никто не читает. Ничего не сохраняется — письмо не уходит с твоего телефона.</p>
@@ -92,9 +96,16 @@
   <h2 id="t3">Письмо</h2>
   <div class="label">Кому (можно не писать)</div>
   <input id="to" placeholder="Например: мама" autocomplete="off">
+  <div class="howto">
+    <b>Как писать</b>
+    <p>Выгрузи всё, что хочется сказать. Можно отдельными фразами. Можно одно и то же несколько раз — повторяй, пока внутри не станет тише.</p>
+    <p>Не подбирай слова и не перечитывай. Здесь не нужно красиво — нужно до конца.</p>
+    <p>Когда почувствуешь, что сказано всё, — закончи разговор завершающей фразой. Кнопка внизу поставит её в письмо.</p>
+  </div>
   <div class="label" style="margin-top:2.4vh">Можно начать так — нажми, и фраза встанет в письмо:</div>
   <div class="starters" id="starters"></div>
   <textarea id="letter" placeholder="Пиши как есть. Без правил."></textarea>
+  <button class="starter endline" onclick="addEnd()">Завершить: «Всё сказано. Этот разговор закончен. Я отпускаю»</button>
   <button class="btn" onclick="ready()">Письмо готово</button>
 </section>
 
@@ -161,6 +172,12 @@ function pickType(t) {
   go('s2');
 }
 function pickWay(w) { way = w; go('s3'); }
+function addEnd() {
+  const ta = document.getElementById('letter');
+  const end = 'Всё сказано. Этот разговор закончен. Я отпускаю.';
+  if (!ta.value.includes(end)) ta.value = ta.value.replace(/\s*$/, ta.value.trim() ? '\n\n' : '') + end;
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
 function ready() {
   if (!document.getElementById('letter').value.trim()) { document.getElementById('letter').focus(); return; }
   go('s4');
