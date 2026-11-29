@@ -180,7 +180,7 @@ function addEnd() {
 }
 function ready() {
   if (!document.getElementById('letter').value.trim()) { document.getElementById('letter').focus(); return; }
-  go('s4');
+  release();   // перечитывать не нужно — поток вышел, письмо сразу уходит (её слова 29.11)
 }
 
 /* ---------- сцена отпускания ---------- */
