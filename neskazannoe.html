@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Несказанное</title>
+<title>Договорить</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -55,11 +55,11 @@
 
 <!-- 0. Вход -->
 <section class="screen on" id="s0">
-  <h1>Несказанное</h1>
-  <p class="soft" style="margin-top:-2vh;margin-bottom:4vh">Сказать то, что не получается сказать в жизни — и отпустить</p>
+  <h1>Договорить</h1>
+  <p class="soft" style="margin-top:-2vh;margin-bottom:4vh">чтобы больше не крутилось в голове</p>
   <p>Бывает, внутри остаётся несказанное. Прощение, о котором так и не попросили. Обида. Любовь, о которой так и не сказано. Разговор, который снова и снова крутится в голове.</p>
   <p>Голова держит незаконченное крепче всего — и отдаёт ему силы каждый день.</p>
-  <p>Здесь его можно закончить. Написать всё, что не сказано, — и отпустить.</p>
+  <p>Здесь его можно договорить. До конца — так, чтобы оно больше не крутилось.</p>
   <p class="soft">Никто не читает. Ничего не сохраняется — письмо не уходит с твоего телефона.</p>
   <button class="btn" onclick="go('s1')">Начать</button>
 </section>
@@ -78,7 +78,7 @@
 
 <!-- 2. Как отпустить -->
 <section class="screen" id="s2">
-  <h2>Как ты его отпустишь?</h2>
+  <h2>Куда уйдёт письмо?</h2>
   <p class="soft" style="margin-bottom:2vh">Выбери сейчас. Когда допишешь, письмо уйдёт именно так.</p>
   <div class="cards">
     <button class="card" onclick="pickWay('dust')">Рассыпать<small>слова осыпаются по крупицам и тают</small></button>
@@ -101,9 +101,9 @@
 <!-- 4. Перед тем как отпустить -->
 <section class="screen" id="s4">
   <h2>Перечитай, если хочешь</h2>
-  <p style="text-align:center">Можно ещё дописать. Когда почувствуешь, что пора, — отпусти.</p>
+  <p style="text-align:center">Можно ещё дописать. Когда почувствуешь, что всё, — пусть уходит.</p>
   <button class="btn" onclick="go('s3')">Дописать</button>
-  <button class="btn" id="releaseBtn" onclick="release()">Отпустить</button>
+  <button class="btn" id="releaseBtn" onclick="release()">Пусть уходит</button>
 </section>
 
 <!-- 5. После -->
