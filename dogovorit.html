@@ -58,7 +58,16 @@
 <body>
 
 <!-- 0. Вход -->
-<section class="screen on" id="s0">
+<!-- Замок: практика открывается только по личной ссылке -->
+<section class="screen" id="lock">
+  <h1>Договорить</h1>
+  <p class="soft" style="margin-top:-2vh;margin-bottom:5vh">чтобы больше не крутилось в голове</p>
+  <p style="text-align:center">Это личная практика. Она открывается по твоей личной ссылке.</p>
+  <p style="text-align:center">Чтобы получить свою ссылку, напиши мне «Договорить».</p>
+  <a class="btn" style="text-decoration:none;text-align:center" href="https://t.me/Svetlanaalfann?text=%D0%94%D0%BE%D0%B3%D0%BE%D0%B2%D0%BE%D1%80%D0%B8%D1%82%D1%8C">Написать «Договорить»</a>
+</section>
+
+<section class="screen" id="s0">
   <h1>Договорить</h1>
   <p class="soft" style="margin-top:-2vh;margin-bottom:4vh">чтобы больше не крутилось в голове</p>
   <p>Внутри всегда есть незаконченный разговор: недосказанное, несказанное, сказанное не так, как думалось. Прощение, о котором так и не попросили. Обида. Любовь, о которой так и не сказано. То, что так и не решились сказать. Разговор, итог которого не устроил, — или тот, что так и не начался.</p>
@@ -131,6 +140,22 @@
 <div id="stage"><canvas id="cv"></canvas></div>
 
 <script>
+/* ---------- личный ключ ---------- */
+(async () => {
+  const P = 'd1', store = 'dg_' + P;
+  const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const m = location.hash.match(/k=([A-Za-z0-9]+)/);
+  const k = (m && m[1]) || localStorage.getItem(store);
+  let ok = false;
+  if (k) {
+    try {
+      const list = await fetch('k-' + P + '.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+      ok = list.includes(await sha('dg:' + P + ':' + k));
+    } catch (e) { ok = localStorage.getItem(store) === k; }   // нет интернета — пускаем того, кто уже входил
+  }
+  if (ok) { localStorage.setItem(store, k); if (m) history.replaceState(null, '', location.pathname); go('s0'); }
+  else { localStorage.removeItem(store); go('lock'); }
+})();
 const TYPES = {
   sorry: { title: 'Попросить прощения',
     starters: ['Мне давно хочется сказать тебе…', 'Прости меня за…', 'Тогда у меня не получалось иначе, потому что…', 'Я прощаю себя за…'],
