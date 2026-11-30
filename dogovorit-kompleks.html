@@ -134,6 +134,7 @@
   <p>Приляг или устройся удобно. Закрой глаза. Ничего не нужно делать — просто слушай. Можно уснуть: работа идёт и так.</p>
   <audio id="vyg" controls preload="none" src="vygruzka-dg7.m4a" style="width:100%;margin:3vh 0"></audio>
   <p class="soft">Включай выгрузку каждый раз после письма — и в любой момент, когда снова потянет вернуться к разговору.</p>
+  <p style="margin-top:3vh; text-align:center; font-size:clamp(17px,3.6vw,20px)">Если есть ещё моменты, которые хочется урегулировать, — <a href="dalshe.html" style="color:#e8d29a">посмотри, что можно сделать дальше</a>, или <a href="https://t.me/Svetlanaalfann" style="color:#e8d29a">напиши мне лично</a>.</p>
   <button class="btn" onclick="location.reload()">Написать другое письмо</button>
 </section>
 
@@ -266,14 +267,25 @@ function dust(P, x0, y0, done) {
     const dark = img[i] < 150;
     if (!dark && Math.random() > 0.35) continue;     // бумаги меньше, букв — все
     parts.push({ x: x0 + x / dpr, y: y0 + y / dpr, c: dark ? '243,234,216' : '244,234,214',
-      d: 600 + (x / P.c.width) * 3200 + Math.random() * 1600,
+      d: 600 + (x / P.c.width) * 3200 + Math.random() * 250,
       vx: .06 + Math.random() * .3, vy: -(.08 + Math.random() * .3), ph: Math.random() * 6.3, life: 3000 + Math.random() * 2600 });
   }
+  // неровный край, по которому письмо осыпается (слева направо)
+  const jag = []; for (let i = 0; i <= 40; i++) jag.push((Math.random() - .5) * 18);
   (function f(t) {
     bg(); let alive = 0;
+    // целая часть письма — настоящая бумага с буквами, справа от края
+    const front = Math.min(1, Math.max(0, (t - t0 - 600) / 3200)) * (P.pw + 30) - 15;
+    if (front < P.pw + 10) {
+      alive++;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(x0 + P.pw + 20, y0 - 5);
+      for (let i = 0; i <= 40; i++) ctx.lineTo(x0 + front + jag[i], y0 - 5 + (P.ph + 10) * i / 40);
+      ctx.lineTo(x0 + P.pw + 20, y0 + P.ph + 5); ctx.closePath(); ctx.clip();
+      ctx.drawImage(P.c, x0, y0, P.pw, P.ph); ctx.restore();
+    }
     for (const q of parts) {
       const age = t - t0 - q.d;
-      if (age < 0) { ctx.fillStyle = `rgba(${q.c},1)`; ctx.fillRect(q.x, q.y, 1.6, 1.6); alive++; continue; }
+      if (age < 0) { alive++; continue; }
       if (age > q.life) continue; alive++;
       const k = age / q.life, a = (1 - k) * (1 - k);
       ctx.fillStyle = `rgba(243,${Math.round(234 - 40 * k)},${Math.round(216 - 110 * k)},${a})`;
