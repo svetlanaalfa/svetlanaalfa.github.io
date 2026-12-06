@@ -164,7 +164,7 @@ function run(){
     <p class="hint">В клетке — общий тон дня. Сохранить календарь в PDF: откройте файл на компьютере, нажмите Ctrl+P → «Сохранить как PDF».</p>
   </div>`:''}
   ${good.length?`<div class="panel share noprint"><h3>Ваша карточка</h3><img id="card" alt="Карточка: лучший день для шага"><p class="hint">Чтобы поделиться: на телефоне нажмите на картинку и удерживайте → «Сохранить», на компьютере — правой кнопкой → «Сохранить картинку».</p></div>`:''}
-  <div class="panel bot noprint"><p style="margin:0">Хотите пройти этот шаг спокойнее? Бесплатные практики под мой голос — в Telegram-боте «Три шага со мной».</p><a href="https://t.me/trishagasvetlana_bot?start=link_dtcGFWwMRd" target="_blank" rel="noopener">Открыть бот</a></div>`;
+  <div class="panel bot noprint"><p style="margin:0">Хотите пройти этот шаг спокойнее? Три практики под мой голос — в подарок, в Telegram-боте «Три шага со мной».</p><a href="https://t.me/trishagasvetlana_bot?start=link_dtcGFWwMRd" target="_blank" rel="noopener">Открыть бот</a></div>`;
   if(good.length){const top=[...good].sort((a,b)=>b.s-a.s)[0]; drawCard(step, top);}
 }
 function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(' ');let line='',yy=y;for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh}else line=t}if(line)ctx.fillText(line,x,yy);return yy}
