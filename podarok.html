@@ -147,6 +147,17 @@
   .wish-from { font-size: 16px; color: rgba(231,194,122,.85); margin: 0 0 8px; }
   .line { height: 1px; margin: 26px auto; width: 70%; background: linear-gradient(90deg, transparent, rgba(231,194,122,.7), transparent); }
 
+  /* голос Светланы */
+  .voice { display: inline-flex; align-items: center; gap: 14px; margin: 0 auto 22px; padding: 10px 22px 10px 10px; border-radius: 40px; cursor: pointer;
+           border: 1px solid rgba(231,194,122,.55); background: rgba(28,12,56,.55); color: #fff3cf; font: 600 clamp(18px, 4.8vw, 20px) "Segoe UI", Arial, sans-serif; }
+  .voice .pb { position: relative; width: 46px; height: 46px; border-radius: 50%; flex: none;
+           background: radial-gradient(circle at 40% 35%, #fff1c9, #e7c27a 55%, #b8893e); box-shadow: 0 0 16px rgba(246,220,156,.55); }
+  .voice .pb::before { content: ""; position: absolute; left: 18px; top: 14px; border-left: 15px solid #2a1550; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+  .voice.on .pb::before { left: 16px; top: 15px; width: 4px; height: 16px; border: 0; background: #2a1550; box-shadow: 9px 0 0 #2a1550; }
+  .voice.on .pb { animation: vpulse 2.4s ease-in-out infinite; }
+  @keyframes vpulse { 0%,100% { box-shadow: 0 0 10px rgba(246,220,156,.45); } 50% { box-shadow: 0 0 26px rgba(246,220,156,.95); } }
+  .voice[hidden] { display: none; }
+
   /* первый шаг */
   .step h3 { font-size: 15px; letter-spacing: .3em; text-transform: uppercase; color: #e7c27a; margin: 0 0 12px; font-weight: 600; }
   .step p { font-size: clamp(19px, 5vw, 21px); line-height: 1.5; margin: 0 0 18px; }
@@ -227,6 +238,9 @@
           <ellipse cx="303.9" cy="624.3" rx="16" ry="20" transform="rotate(20 303.9 624.3)"/>
         </g>
       </svg>
+
+      <button class="voice" id="voiceBtn" type="button" hidden><span class="pb"></span><span id="voiceTxt">Голос Светланы</span></button>
+      <audio id="voice" src="podarok-golos.mp3" preload="auto"></audio>
 
       <p class="title serif shine" id="title">«Вкус к жизни»</p>
       <p class="sub" id="sub">давно забытый вкус к&nbsp;жизни или&nbsp;новые&nbsp;краски</p>
@@ -311,10 +325,20 @@
   document.title = "Подарок для тебя";
 
 
+  // голос Светланы — только для «Вкус к жизни» (в записи сказано про эту практику)
+  var au = $("voice"), vb = $("voiceBtn"), hasVoice = (d.p || "vkus") === "vkus";
+  if (!hasVoice) { au.removeAttribute("src"); au.remove(); }
+  function vstate() { vb.classList.toggle("on", !au.paused); $("voiceTxt").textContent = au.paused ? (au.ended || au.currentTime === 0 ? "Голос Светланы" : "Дослушать") : "Светлана говорит…"; }
+  if (hasVoice) {
+    au.addEventListener("play", vstate); au.addEventListener("pause", vstate); au.addEventListener("ended", function () { au.currentTime = 0; vstate(); });
+    vb.onclick = function () { if (au.paused) au.play(); else au.pause(); };
+  }
+
   // открыть
   var card = $("card");
   $("openBtn").onclick = function () {
     card.classList.add("opened"); document.body.classList.add("is-open");
+    if (hasVoice) { vb.hidden = false; au.play().catch(function () {}); }  // сразу в нажатии — иначе iPhone не даст звук; в начале записи 1,5 с птиц
     var r = $("openBtn").getBoundingClientRect();
     burst((r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight);
     setTimeout(function () { burst(.5, .45); }, 700);
