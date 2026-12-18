@@ -114,6 +114,8 @@
   .price { font-size: clamp(20px, 5.4vw, 23px); font-weight: 600; color: #e7c27a; margin: 10px 0 18px; }
   .go { display: block; text-decoration: none; background: linear-gradient(100deg, #c79a4c, #f6dc9c 45%, #e7c27a 60%, #c79a4c); color: #1c0d33;
         font-weight: 700; font-size: clamp(20px, 5.4vw, 23px); border-radius: 20px; padding: 18px 14px; margin: 6px 0 12px; box-shadow: 0 8px 24px rgba(246,220,156,.25); }
+  .quote { font-size: clamp(19px, 5vw, 22px); font-style: italic; line-height: 1.35; color: #fff3cf; margin: 4px 0 14px; padding: 10px 14px; border-left: 2px solid rgba(231,194,122,.6); text-align: left; background: rgba(255,255,255,.04); border-radius: 0 12px 12px 0; }
+  .quote span { display: block; margin-top: 4px; font-size: 14px; font-style: normal; color: rgba(231,194,122,.8); font-family: "Segoe UI", Arial, sans-serif; }
   .note { font-size: clamp(17px, 4.5vw, 19px); line-height: 1.45; color: #f3ead8; margin: -6px 0 14px; }
   .alt { font-size: 16px; color: rgba(255,255,255,.72); margin: 0; line-height: 1.5; }
   .alt a { color: #e7c27a; white-space: nowrap; }
@@ -175,6 +177,7 @@
     <p class="feel serif" id="feel"></p>
     <p class="what" id="what"></p>
     <p class="price" id="price"></p>
+    <p class="quote serif" id="quote"></p>
     <p class="note" id="note"></p>
     <a class="go" id="go" target="_blank" rel="noopener"></a>
     <p class="alt" id="alt"></p>
@@ -193,8 +196,9 @@
       feel: "Каждый день понемногу — и однажды замечаешь, что идёшь легко. Своими силами. И это остаётся с тобой.",
       what: "«Путь к себе» — 8 недель альфа-состояния. Аудио на каждый день, по субботам урок со Светланой, рядом группа тех, кто идёт тем же путём.",
       price: "63 000 руб. · можно частями",
+      quote: "Такой искренний интерес помню последний раз в детстве",
       note: "Там всё о курсе.",
-      go: "В предварительную группу", href: "https://t.me/+NV5LFRllti43ZWUy"
+      go: "В предварительную группу", href: "https://t.me/+Gp2p-jZBuYUxYWNi"
     },
     together: {
       title: "Вместе",
@@ -202,7 +206,8 @@
       feel: "То, что тянется годами, уходит за одну встречу. Вместе легче.",
       what: "Групповые практики онлайн со Светланой. Делать ничего не нужно — только расслабиться и слушать: работают поле и способности Светланы, а ты учишься замечать, как внутри отпускает. Вживую или в записи.",
       price: "6 000 руб. · комплекс из трёх — 10 000",
-      go: "В группу практик", href: "https://t.me/+DIvWnZrqABxjODIy"
+      quote: "Слушала в записи… Сегодня утром я нахожусь в таком приятном состоянии ясности, принятия",
+      go: "В группу практик", href: "https://t.me/+LjcQYNAUBoY4ZjMy"
     },
     personal: {
       title: "Лично",
@@ -210,6 +215,7 @@
       feel: "То, до чего не дотянуться в одиночку, достаём изнутри. И там становится светло.",
       what: "Один на один — точно по твоему запросу. Светлана работает с твоей ситуацией точечно и снимает послойно всё, что нагружено. С чего начать и сколько нужно встреч — подберёт под тебя.",
       price: "",
+      quote: "Появились совершенно другие реакции, лёгкость, свобода внутренняя",
       go: "Написать Светлане", href: "https://t.me/Svetlanaalfann"
     }
   };
@@ -285,6 +291,7 @@
     $("hintTxt").textContent = d.hint; $("hint").classList.remove("off");
     $("feel").textContent = d.feel; $("what").textContent = d.what;
     $("price").textContent = d.price; $("price").style.display = d.price ? "block" : "none";
+    $("quote").innerHTML = d.quote ? "«" + d.quote + "»<span>— из отзывов</span>" : ""; $("quote").style.display = d.quote ? "block" : "none";
     $("note").textContent = d.note || ""; $("note").style.display = d.note ? "block" : "none";
     $("go").textContent = d.go; $("go").href = d.href; $("alt").innerHTML = MAXLINE;
     $("card").classList.remove("up"); $("card").scrollTop = 0;
