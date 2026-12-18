@@ -95,6 +95,11 @@
           background: linear-gradient(170deg, rgba(59,31,102,.94), rgba(29,14,58,.97)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
           box-shadow: 0 -20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(231,194,122,.5); max-height: 78vh; overflow-y: auto; }
   .card.up { transform: translate(-50%, 0); }
+  @media (min-aspect-ratio: 21/20) {
+    .card { left: auto; right: 5vw; bottom: auto; top: 50%; width: min(500px, 46vw); border-radius: 26px; transform: translate(120%, -50%); max-height: 88vh; padding-bottom: 24px; }
+    .card.up { transform: translate(0, -50%); }
+    .hint, .stitle { left: 0; right: 0; }
+  }
   .feel { font-size: clamp(23px, 6.2vw, 29px); line-height: 1.3; margin: 0 0 16px; color: #fff; }
   .what { font-size: clamp(18px, 4.8vw, 20px); line-height: 1.5; margin: 0 0 6px; color: #f3ead8; }
   .price { font-size: clamp(20px, 5.4vw, 23px); font-weight: 600; color: #e7c27a; margin: 10px 0 18px; }
@@ -246,7 +251,9 @@
 
   var S = null;
   function view() { // масштаб и положение фигуры на экране
-    var v = S ? S.v : 0, figH = Math.min(H * .6, W * 1.45) * (1 - .42 * v), k = figH / 300;
+    var v = S ? S.v : 0;
+    if (W > H * 1.05) { var fh = H * .66, kk = fh / 300; return { k: kk, x: W * (.5 - .24 * v), y: H * .88 - fh }; } // широкий экран: карточка справа
+    var figH = Math.min(H * .6, W * 1.45) * (1 - .42 * v), k = figH / 300;
     var feet = H * (.86 - .47 * v); return { k: k, x: W / 2, y: feet - figH };
   }
 
