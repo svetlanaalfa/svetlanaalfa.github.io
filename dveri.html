@@ -93,8 +93,17 @@
   .card { position: absolute; z-index: 6; left: 50%; bottom: 0; width: min(560px, 100%); transform: translate(-50%, 105%); transition: transform 1.1s cubic-bezier(.2,.8,.2,1);
           padding: 26px 24px max(24px, env(safe-area-inset-bottom)); text-align: center; border-radius: 26px 26px 0 0;
           background: linear-gradient(170deg, rgba(59,31,102,.94), rgba(29,14,58,.97)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-          box-shadow: 0 -20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(231,194,122,.5); max-height: 78vh; overflow-y: auto; }
+          box-shadow: 0 -20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(231,194,122,.5); max-height: 86vh; overflow-y: auto; }
   .card.up { transform: translate(-50%, 0); }
+  /* невысокий экран: карточка компактнее, чтобы влезала целиком без прокрутки */
+  @media (max-height: 760px) {
+    .card { padding-top: 18px; }
+    .feel { font-size: clamp(20px, 5.4vw, 25px); margin-bottom: 10px; }
+    .what { font-size: clamp(16px, 4.3vw, 18px); line-height: 1.42; }
+    .price { margin: 6px 0 12px; }
+    .go { padding: 14px 12px; margin: 4px 0 10px; }
+    .other { margin-top: 8px; }
+  }
   @media (min-aspect-ratio: 21/20) {
     .card { left: auto; right: 5vw; bottom: auto; top: 50%; width: min(500px, 46vw); border-radius: 26px; transform: translate(120%, -50%); max-height: 88vh; padding-bottom: 24px; }
     .card.up { transform: translate(0, -50%); }
@@ -278,7 +287,7 @@
     $("price").textContent = d.price; $("price").style.display = d.price ? "block" : "none";
     $("note").textContent = d.note || ""; $("note").style.display = d.note ? "block" : "none";
     $("go").textContent = d.go; $("go").href = d.href; $("alt").innerHTML = MAXLINE;
-    $("card").classList.remove("up");
+    $("card").classList.remove("up"); $("card").scrollTop = 0;
     S = { k: k, t0: performance.now(), glow: k === "self" ? .5 : k === "together" ? .35 : .62, lean: k === "self" ? 1 : 0, v: 0,
           done: false, bags: [], shell: [], burst: 0, door: 0, wave: 0 };
     if (k === "self") {
@@ -294,7 +303,7 @@
   function finish() {
     if (!S || S.done) return; S.done = true; S.doneAt = performance.now();
     var me = S; $("hint").classList.add("off");
-    setTimeout(function () { if (S !== me) return; $("stitle").classList.add("off"); $("card").classList.add("up"); }, 1500);
+    setTimeout(function () { if (S !== me) return; $("stitle").classList.add("off"); $("card").scrollTop = 0; $("card").classList.add("up"); }, 1500);
   }
 
   cv.addEventListener("pointerdown", function () {
