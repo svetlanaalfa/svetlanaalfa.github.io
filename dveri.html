@@ -87,6 +87,12 @@
   body.og .door { height: 330px; }
   body.og .dname { font-size: 26px; color: #fff3cf; }
   body.og .floor { height: 14px; }
+  /* режим картинки для рекламы (?ad=1): вертикаль/квадрат */
+  body.ad #hall { padding: 5vh 5vw 0; }
+  body.ad h1 { font-size: 9.6vw; margin-bottom: 4vh; animation: none; background-position: 30% 0; }
+  body.ad .lead, body.ad .hint0, body.ad .foot, body.ad .dsub { display: none; }
+  body.ad .door { height: 56vw; }
+  body.ad .dname { font-size: 4.4vw; color: #fff3cf; }
   #flash { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #fff8e1, #f6dc9c 30%, rgba(74,42,122,0) 75%); transition: opacity .7s; }
   #flash.on { opacity: 1; }
 
@@ -203,6 +209,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   if (/og=1/.test(location.search)) document.body.classList.add("og");
+  if (/ad=1/.test(location.search)) document.body.classList.add("ad");
   // внутри Telegram (мини-приложение): развернуть на весь экран, ссылки t.me открывать в самом Telegram
   function tg() { var w = window.Telegram && Telegram.WebApp; return w && w.initData ? w : null; }
   setTimeout(function () { var w = tg(); if (w) { w.ready(); w.expand(); } }, 300);
@@ -216,7 +223,7 @@
       title: "Освоить самостоятельно",
       hint: "Каждый день — понемногу",
       feel: "Каждый день понемногу — и однажды замечаешь, что идёшь легко. Своими силами. И это остаётся с тобой.",
-      what: "«Путь к себе» — 8 недель альфа-состояния. Аудио на каждый день, по субботам урок со Светланой, рядом группа тех, кто идёт тем же путём.",
+      what: "«Путь к себе» — 8 недель альфа-состояния. По субботам — аудиоурок голосом Светланы, каждый день — свои шаги по карточке недели, рядом группа тех, кто идёт тем же путём.",
       price: "63 000 руб. · можно частями",
       quote: "Такой искренний интерес помню последний раз в детстве",
       note: "Там всё о курсе.",
