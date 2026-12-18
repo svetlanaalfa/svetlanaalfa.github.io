@@ -105,6 +105,7 @@
   .price { font-size: clamp(20px, 5.4vw, 23px); font-weight: 600; color: #e7c27a; margin: 10px 0 18px; }
   .go { display: block; text-decoration: none; background: linear-gradient(100deg, #c79a4c, #f6dc9c 45%, #e7c27a 60%, #c79a4c); color: #1c0d33;
         font-weight: 700; font-size: clamp(20px, 5.4vw, 23px); border-radius: 20px; padding: 18px 14px; margin: 6px 0 12px; box-shadow: 0 8px 24px rgba(246,220,156,.25); }
+  .note { font-size: clamp(17px, 4.5vw, 19px); line-height: 1.45; color: #f3ead8; margin: -6px 0 14px; }
   .alt { font-size: 16px; color: rgba(255,255,255,.72); margin: 0; line-height: 1.5; }
   .alt a { color: #e7c27a; white-space: nowrap; }
   .other { margin: 14px 0 0; background: none; border: 0; color: rgba(255,255,255,.65); font: 16px "Segoe UI", Arial; text-decoration: underline; cursor: pointer; }
@@ -165,6 +166,7 @@
     <p class="feel serif" id="feel"></p>
     <p class="what" id="what"></p>
     <p class="price" id="price"></p>
+    <p class="note" id="note"></p>
     <a class="go" id="go" target="_blank" rel="noopener"></a>
     <p class="alt" id="alt"></p>
     <button class="other" id="other">Посмотреть другие двери</button>
@@ -182,7 +184,8 @@
       feel: "Каждый день понемногу — и однажды замечаешь, что идёшь легко. Своими силами. И это остаётся с тобой.",
       what: "«Путь к себе» — 8 недель альфа-состояния. Аудио на каждый день, по субботам урок со Светланой, рядом группа тех, кто идёт тем же путём.",
       price: "63 000 руб. · можно частями",
-      go: "В группу обучения", href: "https://t.me/+NV5LFRllti43ZWUy"
+      note: "Там всё о курсе — можно спокойно посмотреть и решить, ничего не обязывает.",
+      go: "В предварительную группу", href: "https://t.me/+NV5LFRllti43ZWUy"
     },
     together: {
       title: "Вместе",
@@ -273,6 +276,7 @@
     $("hintTxt").textContent = d.hint; $("hint").classList.remove("off");
     $("feel").textContent = d.feel; $("what").textContent = d.what;
     $("price").textContent = d.price; $("price").style.display = d.price ? "block" : "none";
+    $("note").textContent = d.note || ""; $("note").style.display = d.note ? "block" : "none";
     $("go").textContent = d.go; $("go").href = d.href; $("alt").innerHTML = MAXLINE;
     $("card").classList.remove("up");
     S = { k: k, t0: performance.now(), glow: k === "self" ? .5 : k === "together" ? .35 : .62, lean: k === "self" ? 1 : 0, v: 0,
