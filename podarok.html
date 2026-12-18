@@ -239,7 +239,7 @@
         </g>
       </svg>
 
-      <button class="voice" id="voiceBtn" type="button" hidden><span class="pb"></span><span id="voiceTxt">Голос Светланы</span></button>
+      <button class="voice" id="voiceBtn" type="button" hidden><span class="pb"></span><span id="voiceTxt">Приветствие</span></button>
       <audio id="voice" src="podarok-golos.mp3" preload="auto"></audio>
 
       <p class="title serif shine" id="title">«Вкус к жизни»</p>
@@ -328,7 +328,7 @@
   // голос Светланы — только для «Вкус к жизни» (в записи сказано про эту практику)
   var au = $("voice"), vb = $("voiceBtn"), hasVoice = (d.p || "vkus") === "vkus";
   if (!hasVoice) { au.removeAttribute("src"); au.remove(); }
-  function vstate() { vb.classList.toggle("on", !au.paused); $("voiceTxt").textContent = au.paused ? (au.ended || au.currentTime === 0 ? "Голос Светланы" : "Дослушать") : "Светлана говорит…"; }
+  function vstate() { vb.classList.toggle("on", !au.paused); }
   if (hasVoice) {
     au.addEventListener("play", vstate); au.addEventListener("pause", vstate); au.addEventListener("ended", function () { au.currentTime = 0; vstate(); });
     vb.onclick = function () { if (au.paused) au.play(); else au.pause(); };
