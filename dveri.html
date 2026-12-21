@@ -139,6 +139,14 @@
   .note { font-size: clamp(17px, 4.5vw, 19px); line-height: 1.45; color: #f3ead8; margin: -6px 0 14px; }
   .alt { font-size: 16px; color: rgba(255,255,255,.72); margin: 0; line-height: 1.5; }
   .alt a { color: #e7c27a; white-space: nowrap; }
+  /* «Отложить на потом» — для того, кто сейчас не хочет решать (её мысль 21.12) */
+  .later { display: block; width: 100%; margin: 0 0 12px; padding: 13px 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(231,194,122,.55);
+           border-radius: 20px; color: #f6dc9c; font: 600 clamp(17px, 4.6vw, 19px) "Segoe UI", Arial, sans-serif; cursor: pointer; }
+  .later small { display: block; margin-top: 3px; font-weight: 400; font-size: 14px; color: rgba(255,255,255,.6); }
+  #hall .later { max-width: 340px; margin: 26px auto 0; }
+  .toast { position: fixed; z-index: 9; left: 50%; bottom: 24px; transform: translate(-50%, 140%); transition: transform .5s; max-width: 90vw;
+           background: #2a1650; color: #fff3cf; padding: 12px 18px; border-radius: 16px; box-shadow: 0 0 0 1px rgba(231,194,122,.5); font-size: 16px; text-align: center; }
+  .toast.on { transform: translate(-50%, 0); }
   .other { margin: 14px 0 0; background: none; border: 0; color: rgba(255,255,255,.65); font: 16px "Segoe UI", Arial; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
@@ -185,6 +193,7 @@
   </div>
 
   <p class="hint0">Нажми на дверь</p>
+  <button class="later" type="button">Забрать с собой, как визитку<small>в заметку или в «Избранное» — посмотреть потом, спокойно</small></button>
   <p class="foot">Белых Светлана Дмитриевна, ИНН 524902203901</p>
 </main>
 
@@ -200,6 +209,7 @@
     <p class="quote serif" id="quote"></p>
     <p class="note" id="note"></p>
     <a class="go" id="go" target="_blank" rel="noopener"></a>
+    <button class="later" type="button">Забрать с собой, как визитку<small>в заметку или в «Избранное» — посмотреть потом, спокойно</small></button>
     <p class="alt" id="alt"></p>
     <button class="other" id="other">Посмотреть другие двери</button>
   </div>
@@ -217,7 +227,35 @@
     var a = e.target.closest && e.target.closest('a[href^="https://t.me/"]'), w = tg();
     if (a && w) { e.preventDefault(); w.openTelegramLink(a.href); }
   });
-  var MAXLINE = 'Нет Telegram — MAX: <a href="https://max.ru/join/QAPL5M7t0l4Z3nbaS6VAc6baGp6Qp52Ta30_HwOjoCQ">наш канал</a> или <a href="tel:+79023008038">+7 902 300-80-38</a>';
+  // «Отложить»: в Telegram — переслать себе (например, в «Избранное»); на телефоне — системное «Поделиться»; иначе — скопировать ссылку
+  var cardFile = null;
+  if (navigator.share && window.File) fetch("dveri-og.png").then(function (r) { return r.blob(); }).then(function (b) { cardFile = new File([b], "Светлана — двери.png", { type: "image/png" }); }).catch(function () {});
+  var toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl);
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); setTimeout(function () { toastEl.classList.remove("on"); }, 4000); }
+  document.addEventListener("click", function (e) {
+    if (!(e.target.closest && e.target.closest(".later"))) return;
+    // визитка-заметка (её слова 21.12: не в закладки, которые никто не открывает, а в заметку — как «Избранное» в Telegram)
+    var w = tg(), msg = "Светлана · Другая дверь — посмотреть спокойно, когда будет время\n\n" +
+      "• Освоить самостоятельно — 8 недель альфа-состояния\n" +
+      "• Вместе — групповые практики, можно в записи\n" +
+      "• Лично — под свой запрос\n\n" +
+      "Написать Светлане: @Svetlanaalfann";
+    if (w) { w.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent("https://t.me/trishagasvetlana_bot/dveri") + "&text=" + encodeURIComponent(msg)); return; }
+    var url = "https://svetlanaalfa.github.io/dveri.html";
+    msg += "\nДвери: " + url;
+    if (navigator.share) {
+      // визитка: картинка с дверями ложится в галерею, ссылка — в подписи
+      // картинка подгружена заранее: share вызывается сразу в нажатии, иначе браузер его не пустит
+      if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] }))
+        navigator.share({ files: [cardFile], title: "Другая дверь", text: msg }).catch(function () {});
+      else navigator.share({ title: "Другая дверь", text: msg }).catch(function () {});
+      return;
+    }
+    var done = function () { toast("Скопировано — вставьте себе в заметку или в «Избранное» Telegram"); };
+    if (navigator.clipboard) navigator.clipboard.writeText(msg).then(done, function () { prompt("Скопируйте ссылку:", url); });
+    else prompt("Скопируйте ссылку:", url);
+  });
+  var MAXLINE ='Нет Telegram — MAX: <a href="https://max.ru/join/QAPL5M7t0l4Z3nbaS6VAc6baGp6Qp52Ta30_HwOjoCQ">наш канал</a> или <a href="tel:+79023008038">+7 902 300-80-38</a>';
   var D = {
     self: {
       title: "Освоить самостоятельно",
