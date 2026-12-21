@@ -245,8 +245,14 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
   if (navigator.share && window.File) fetch("dveri-og.png").then(function (r) { return r.blob(); }).then(function (b) { cardFile = new File([b], "Светлана — двери.png", { type: "image/png" }); }).catch(function () {});
   var toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl);
   function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); setTimeout(function () { toastEl.classList.remove("on"); }, 4000); }
+  // счёт в VK Рекламе (пиксель 3830493): сколько забрали визитку и сколько нажали кнопку «в группу / написать» (её вопрос 21.12)
+  function goal(g) { try { (window._tmr || (window._tmr = [])).push({ type: "reachGoal", id: 3830493, goal: g }); } catch (x) {} }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".go")) goal("v_gruppu");
+  }, true);
   document.addEventListener("click", function (e) {
     if (!(e.target.closest && e.target.closest(".later"))) return;
+    goal("vizitka");
     // визитка-заметка (её слова 21.12: не в закладки, которые никто не открывает, а в заметку — как «Избранное» в Telegram)
     var w = tg(), msg = "Светлана · Другая дверь — посмотреть спокойно, когда будет время\n\n" +
       "• Освоить самостоятельно — 8 недель альфа-состояния\n" +
