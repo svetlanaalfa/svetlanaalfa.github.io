@@ -32,6 +32,7 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
+  html { overflow-x: hidden; overflow-x: clip; }
   body { background: radial-gradient(ellipse at 50% 30%, #4a2a7a 0%, #2a1650 45%, #12081f 100%) fixed; color: #fff;
          font-family: "Segoe UI", Arial, sans-serif; overflow-x: hidden; }
   .serif { font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif; }
@@ -42,7 +43,7 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
 
   /* ---------- выбор двери ---------- */
   #hall { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 6vh 4vw 5vh; text-align: center; transition: opacity .9s, transform 1.2s; }
-  #hall.away { opacity: 0; transform: scale(1.15); pointer-events: none; }
+  #hall.away { opacity: 0; transform: scale(.94); pointer-events: none; }
   h1 { font-size: clamp(34px, 9.5vw, 54px); line-height: 1.08; font-weight: 600; margin: 0 0 14px; }
   .lead { font-size: clamp(19px, 5vw, 22px); line-height: 1.45; color: #f3ead8; margin: 0 auto 34px; max-width: 30em; }
   .doors { display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2.5vw, 26px); perspective: 900px; }
