@@ -163,6 +163,19 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
            background: #2a1650; color: #fff3cf; padding: 12px 18px; border-radius: 16px; box-shadow: 0 0 0 1px rgba(231,194,122,.5); font-size: 16px; text-align: center; }
   .toast.on { transform: translate(-50%, 0); }
   .other { margin: 14px 0 0; background: none; border: 0; color: rgba(255,255,255,.65); font: 16px "Segoe UI", Arial; text-decoration: underline; cursor: pointer; }
+  /* голос за средней дверью (её слова 23.12: «перед этим нужно закрыть глаза, чтобы прочувствовать») */
+  .listen { display: none; align-items: center; gap: 14px; width: 100%; margin: 14px 0 12px; padding: 14px 18px; text-align: left; cursor: pointer;
+            background: rgba(246,220,156,.12); border: 1px solid rgba(246,220,156,.75); border-radius: 20px; color: #fff3cf; font: 600 clamp(18px, 4.9vw, 21px) "Segoe UI", Arial, sans-serif; }
+  .listen svg { flex: 0 0 44px; width: 44px; height: 44px; }
+  .listen small { display: block; margin-top: 2px; font-weight: 400; font-size: 15px; color: rgba(255,255,255,.72); }
+  #dark { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 8vw; text-align: center;
+          background: #0b0514; opacity: 0; visibility: hidden; transition: opacity 1.4s, visibility 0s 1.4s; }
+  #dark.on { opacity: 1; visibility: visible; transition: opacity 1.4s; }
+  #dark p { margin: 0; transition: opacity 3s; }
+  #dark .d1 { font-size: clamp(36px, 10vw, 54px); font-weight: 600; color: #f6dc9c; }
+  #dark .d2 { font-size: 19px; line-height: 1.45; color: rgba(255,255,255,.75); }
+  #dark.deep p { opacity: .16; }
+  #dark button { position: absolute; bottom: max(34px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: none; border: 0; padding: 14px 24px; color: rgba(255,255,255,.45); font: 17px "Segoe UI", Arial; cursor: pointer; }
 </style>
 <style>.toast:not(.on){visibility:hidden}</style><style>body.ad .later,body.og .later{display:none}body.ad .dname{font-size:4.9vw}</style></head>
 <body>
@@ -220,6 +233,7 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
   <div class="card" id="card">
     <p class="feel serif" id="feel"></p>
     <p class="what" id="what"></p>
+    <button class="listen" id="listen" type="button"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#f6dc9c"/><path d="M17 13.5v17l14-8.5z" fill="#1c0d33"/></svg><span>Закрой глаза и послушай<small>голос Светланы, меньше минуты</small></span></button>
     <p class="price" id="price"></p>
     <p class="quote serif" id="quote"></p>
     <p class="note" id="note"></p>
@@ -229,6 +243,9 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
     <button class="other" id="other">Посмотреть другие двери</button>
   </div>
 </section>
+
+<div id="dark"><p class="d1 serif">Закрой глаза</p><p class="d2">Голос начнётся сам.<br>В конце экран посветлеет.</p><button type="button" id="darkStop">Остановить</button></div>
+<audio id="voice" src="golos-dver.mp3" preload="none"></audio>
 
 <script>
 (function () {
@@ -381,6 +398,7 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
     $("price").textContent = d.price; $("price").style.display = d.price ? "block" : "none";
     $("quote").innerHTML = d.quote ? "«" + d.quote + "»<span>— из отзывов</span>" : ""; $("quote").style.display = d.quote ? "block" : "none";
     $("note").textContent = d.note || ""; $("note").style.display = d.note ? "block" : "none";
+    $("listen").style.display = k === "together" ? "flex" : "none"; if (k === "together") $("voice").preload = "auto";
     $("go").textContent = d.go; $("go").href = d.href; $("alt").innerHTML = MAXLINE;
     $("card").classList.remove("up"); $("card").scrollTop = 0;
     S = { k: k, t0: performance.now(), glow: k === "self" ? .5 : k === "together" ? .35 : .62, lean: k === "self" ? 1 : 0, v: 0,
@@ -580,6 +598,19 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
     $("hall").classList.remove("away");
     document.querySelectorAll(".dw").forEach(function (b) { b.classList.remove("open"); });
   }
+  // голос: экран темнеет, 4 секунды моря — успеть закрыть глаза, потом слова; стихло — экран возвращается к карточке
+  var voice = $("voice"), dark = $("dark"), deepT = 0, wake = null; // wake — чтобы экран не погас посреди голоса
+  function voiceEnd() { clearTimeout(deepT); if (wake) { wake.release().catch(function () {}); wake = null; } voice.pause(); dark.classList.remove("on", "deep"); }
+  $("listen").onclick = function () {
+    goal("golos");
+    try { voice.currentTime = 0; } catch (x) {}
+    dark.classList.add("on"); deepT = setTimeout(function () { dark.classList.add("deep"); }, 4500);
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (dark.classList.contains("on")) wake = w; else w.release(); }).catch(function () {});
+    var p = voice.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === "AbortError") return; voiceEnd(); toast("Звук не включился — попробуй ещё раз"); });
+  };
+  voice.addEventListener("ended", function () { goal("golos_konec"); $("go").scrollIntoView({ block: "center" }); voiceEnd(); });
+  voice.addEventListener("error", function () { if (dark.classList.contains("on")) { voiceEnd(); toast("Звук не загрузился — попробуй ещё раз"); } });
+  $("darkStop").onclick = voiceEnd;
   $("back").onclick = home; $("other").onclick = home;
   if (/^#(self|together|personal)$/.test(location.hash)) start(location.hash.slice(1));
 })();
