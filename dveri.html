@@ -234,6 +234,8 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
     <p class="feel serif" id="feel"></p>
     <p class="what" id="what"></p>
     <button class="listen" id="listen" type="button"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#f6dc9c"/><path d="M17 13.5v17l14-8.5z" fill="#1c0d33"/></svg><span>Закрой глаза и послушай<small>голос Светланы, меньше минуты</small></span></button>
+    <p class="what" id="about2" style="display:none;margin-top:12px">Это не медитация, а полноценная работа по выходу в новые ощущения. Пространство внутри и вокруг только твоё.</p>
+    <button class="listen" id="listen2" type="button"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#f6dc9c"/><path d="M17 13.5v17l14-8.5z" fill="#1c0d33"/></svg><span>Покой на первом месте<small>5 минут, прослушать нужно полностью</small></span></button>
     <p class="price" id="price"></p>
     <p class="quote serif" id="quote"></p>
     <p class="note" id="note"></p>
@@ -244,8 +246,9 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
   </div>
 </section>
 
-<div id="dark"><p class="d1 serif">Закрой глаза</p><p class="d2">Голос начнётся сам.<br>В конце экран посветлеет.</p><button type="button" id="darkStop">Остановить</button></div>
+<div id="dark"><p class="d1 serif">Закрой глаза</p><p class="d2" id="d2"></p><button type="button" id="darkStop">Остановить</button></div>
 <audio id="voice" src="golos-dver.mp3" preload="none"></audio>
+<audio id="voice2" src="pokoy.mp3" preload="none"></audio>
 
 <script>
 (function () {
@@ -293,6 +296,8 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
     if (navigator.clipboard) navigator.clipboard.writeText(msg).then(done, function () { prompt("Скопируйте ссылку:", url); });
     else prompt("Скопируйте ссылку:", url);
   });
+  function show2(on) { $("listen2").style.display = on ? "flex" : "none"; $("about2").style.display = on ? "block" : "none"; if (on) $("listen").style.display = "none"; }
+  var heard = false; // дослушал короткий голос — открывается полная запись «Покой на первом месте» (23.12)
   var MAXLINE ='Нет Telegram — MAX: <a href="https://max.ru/join/QAPL5M7t0l4Z3nbaS6VAc6baGp6Qp52Ta30_HwOjoCQ">наш канал</a> или <a href="tel:+79023008038">+7 902 300-80-38</a>';
   var D = {
     self: {
@@ -398,7 +403,7 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
     $("price").textContent = d.price; $("price").style.display = d.price ? "block" : "none";
     $("quote").innerHTML = d.quote ? "«" + d.quote + "»<span>— из отзывов</span>" : ""; $("quote").style.display = d.quote ? "block" : "none";
     $("note").textContent = d.note || ""; $("note").style.display = d.note ? "block" : "none";
-    $("listen").style.display = k === "together" ? "flex" : "none"; if (k === "together") $("voice").preload = "auto";
+    $("listen").style.display = k === "together" ? "flex" : "none"; show2(k === "together" && heard); if (k === "together") $("voice").preload = "auto";
     $("go").textContent = d.go; $("go").href = d.href; $("alt").innerHTML = MAXLINE;
     $("card").classList.remove("up"); $("card").scrollTop = 0;
     S = { k: k, t0: performance.now(), glow: k === "self" ? .5 : k === "together" ? .35 : .62, lean: k === "self" ? 1 : 0, v: 0,
@@ -599,17 +604,24 @@ _tmr.push({id: "3830493", type: "pageView", start: (new Date()).getTime()});
     document.querySelectorAll(".dw").forEach(function (b) { b.classList.remove("open"); });
   }
   // голос: экран темнеет, 4 секунды моря — успеть закрыть глаза, потом слова; стихло — экран возвращается к карточке
-  var voice = $("voice"), dark = $("dark"), deepT = 0, wake = null; // wake — чтобы экран не погас посреди голоса
-  function voiceEnd() { clearTimeout(deepT); if (wake) { wake.release().catch(function () {}); wake = null; } voice.pause(); dark.classList.remove("on", "deep"); }
-  $("listen").onclick = function () {
-    goal("golos");
-    try { voice.currentTime = 0; } catch (x) {}
-    dark.classList.add("on"); deepT = setTimeout(function () { dark.classList.add("deep"); }, 4500);
-    if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (dark.classList.contains("on")) wake = w; else w.release(); }).catch(function () {});
-    var p = voice.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === "AbortError") return; voiceEnd(); toast("Звук не включился — попробуй ещё раз"); });
-  };
-  voice.addEventListener("ended", function () { goal("golos_konec"); $("go").scrollIntoView({ block: "center" }); voiceEnd(); });
-  voice.addEventListener("error", function () { if (dark.classList.contains("on")) { voiceEnd(); toast("Звук не загрузился — попробуй ещё раз"); } });
+  // короткий (меньше минуты) — сразу; полная запись — кнопкой после того, как дослушал короткий
+  var dark = $("dark"), cur = null, deepT = 0, wake = null; // wake — чтобы экран не погас посреди голоса
+  function voiceEnd() { clearTimeout(deepT); if (wake) { wake.release().catch(function () {}); wake = null; } if (cur) cur.pause(); dark.classList.remove("on", "deep"); }
+  function listenTo(btn, el, name, words, after) {
+    btn.onclick = function () {
+      goal(name); cur = el; $("d2").innerHTML = words;
+      try { el.currentTime = 0; } catch (x) {}
+      dark.classList.add("on"); deepT = setTimeout(function () { dark.classList.add("deep"); }, 4500);
+      if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (dark.classList.contains("on")) wake = w; else w.release(); }).catch(function () {});
+      var p = el.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === "AbortError") return; voiceEnd(); toast("Звук не включился — попробуй ещё раз"); });
+    };
+    el.addEventListener("ended", function () { goal(name + "_konec"); after(); voiceEnd(); });
+    el.addEventListener("error", function () { if (cur === el && dark.classList.contains("on")) { voiceEnd(); toast("Звук не загрузился — попробуй ещё раз"); } });
+  }
+  listenTo($("listen"), $("voice"), "golos", "Голос начнётся сам.<br>В конце экран посветлеет.", function () {
+    heard = true; show2(true); $("listen2").scrollIntoView({ block: "center" });
+  });
+  listenTo($("listen2"), $("voice2"), "pokoy", "Лучше лечь. Если сейчас нельзя, просто закрой глаза.<br>Паузы будут долгие, так и надо.<br>В конце экран посветлеет.", function () { $("go").scrollIntoView({ block: "center" }); });
   $("darkStop").onclick = voiceEnd;
   $("back").onclick = home; $("other").onclick = home;
   if (/^#(self|together|personal)$/.test(location.hash)) start(location.hash.slice(1));
